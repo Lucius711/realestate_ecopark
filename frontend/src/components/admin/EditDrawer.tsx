@@ -2,26 +2,9 @@
 
 import { useEffect, useRef, type FormEvent } from "react";
 import { Icon } from "../Icons";
-import { FieldInput, StatusPill } from "./fields";
+import { FieldInput } from "./fields";
 import type { Values } from "./form";
 import type { Field } from "./resources";
-
-/** Status shown as a coloured pill that is also a select: change "Đang bán → Đã cọc" without opening the form. */
-export function StatusSelect({ field, value, label, onChange }: { field: Field; value: string; label: string; onChange: (v: string) => void }) {
-  const opt = field.options!.find((o) => o.value === value);
-  return (
-    <span className="relative inline-flex">
-      <StatusPill option={opt} />
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="absolute inset-0 cursor-pointer opacity-0">
-        {field.options!.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </span>
-  );
-}
 
 export function EditDrawer({
   title,

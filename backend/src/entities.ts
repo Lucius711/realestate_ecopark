@@ -16,6 +16,8 @@ export const LISTED: PropertyStatus[] = ["available", "deposit"];
 export const PUBLIC: PropertyStatus[] = ["available", "deposit", "sold"];
 
 @Entity("properties")
+// One listing per (tòa, mã căn, bán/thuê): the Excel import matches on this. Null mã căn (older / one-off listings) is never matched.
+@Index(["buildingId", "unitCode", "type"], { unique: true })
 @Check(`"status" IN ('available','deposit','sold','draft')`)
 @Check(`"type" IN ('rent','resale','project') AND "priceMillion" >= 0 AND "areaM2" > 0 AND ("bedrooms" IS NULL OR "bedrooms" >= 0) AND ("bathrooms" IS NULL OR "bathrooms" >= 0)`)
 export class Property {
@@ -42,11 +44,16 @@ export class Property {
   @Index() @Column("varchar", { nullable: true }) projectSlug: string | null;
   /** Tòa (see Building). Customers see the building, never the internal `code`. */
   @Column("int", { nullable: true }) buildingId: number | null;
+  /** Mã căn as anh Tuấn writes it in his price sheet, normalised ("SF2 2905" → "SF2-2905"). Internal, never shown to customers. */
+  @Column("varchar", { nullable: true }) unitCode: string | null;
   @Index() @Column({ default: "available" }) status: PropertyStatus;
   /** Always first in the homepage "Nổi bật" rows. */
   @Column({ default: false }) pinned: boolean;
   @Column("timestamptz", { default: () => "now()" }) postedAt: Date;
 }
+
+/** A listing as customers may see it: without the internal mã căn (the real flat number, which brokers keep to themselves). */
+export const publicListing = <T extends Property>({ unitCode: _hidden, ...p }: T) => p;
 
 @Entity("projects")
 @Check(`"areaHa" > 0`)

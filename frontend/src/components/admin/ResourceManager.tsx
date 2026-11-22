@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Icon } from "../Icons";
 import Empty from "../Empty";
-import { EditDrawer, StatusSelect } from "./EditDrawer";
-import { TONE } from "./fields";
+import { EditDrawer } from "./EditDrawer";
+import { StatusPill, TONE } from "./fields";
+import { Pager, usePaged } from "./Pager";
 import { toPayload, toValues, viMessage, type Row, type Values } from "./form";
 import { RESOURCES, type Lookups } from "./resources";
 import { adminFetch } from "@/lib/adminApi";
@@ -42,10 +43,11 @@ export default function ResourceManager({ resource }: { resource: string }) {
   }, [cfg]);
 
   const open = useCallback(
-    (row: Row | null) => {
-      setSaveErr("");
+    (row: Row | null, preset?: Row, message = "") => {
+      setSaveErr(message);
       const values = toValues(cfg.fields, row ?? cfg.defaults);
-      setEditing({ row, values, start: JSON.stringify(values) });
+      // A preset (e.g. "Đăng tin" on a listing without photos) is a pending change: the form counts as edited.
+      setEditing({ row, values: preset ? { ...values, ...toValues(cfg.fields.filter((f) => f.name in preset), preset) } : values, start: JSON.stringify(values) });
     },
     [cfg],
   );
@@ -76,6 +78,8 @@ export default function ResourceManager({ resource }: { resource: string }) {
     );
   }, [rows, q, filter, cfg]);
 
+  const { rows: paged, pager } = usePaged(shown, `${filter}|${q}`);
+
   const dirty = editing ? JSON.stringify(editing.values) !== editing.start : false;
   const close = useCallback(() => {
     if (dirty && !window.confirm("Bạn có thay đổi chưa lưu. Đóng và bỏ các thay đổi này?")) return;
@@ -103,15 +107,17 @@ export default function ResourceManager({ resource }: { resource: string }) {
     }
   }
 
-  async function quickSet(row: Row, key: string, value: string) {
-    const label = cfg.fields.find((f) => f.name === key)?.options?.find((o) => o.value === value)?.label;
-    setRows((rs) => rs && rs.map((r) => (r === row ? { ...r, [key]: value } : r)));
+  /** "Đăng tin": publish a draft in one click, or open the form when something (e.g. a photo) is still missing. */
+  async function publish(row: Row) {
+    const p = cfg.publish!;
+    const blocked = p.blocked?.(row);
+    if (blocked) return open(row, { [p.field]: p.value }, blocked);
     try {
-      await adminFetch(`/admin/${resource}/${encodeURIComponent(String(row[cfg.key]))}`, { method: "PUT", body: { [key]: value } });
-      setNotice({ ok: true, text: `${String(row[cfg.key])}: đã chuyển sang “${label}”.` });
+      await adminFetch(`/admin/${resource}/${encodeURIComponent(String(row[cfg.key]))}`, { method: "PUT", body: { [p.field]: p.value } });
+      setNotice({ ok: true, text: `Đã đăng “${String(row.title ?? row[cfg.key])}”. Website cập nhật trong khoảng 1 phút.` });
+      load();
     } catch (err) {
       setNotice({ ok: false, text: (err as Error).message });
-      load();
     }
   }
 
@@ -192,6 +198,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
           {q || filter !== "all" ? "Không có kết quả phù hợp với bộ lọc." : `Chưa có ${cfg.singular} nào. Bấm “+ Thêm ${cfg.singular}” để bắt đầu.`}
         </Empty>
       ) : (
+        <>
         <div className="overflow-x-auto rounded border border-lineL bg-white">
           <table className="w-full min-w-[720px] text-left text-[13px]">
             <thead className="bg-cream text-[11px] uppercase tracking-[0.06em] text-muted">
@@ -207,7 +214,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
               </tr>
             </thead>
             <tbody>
-              {shown.map((r) => (
+              {paged.map((r) => (
                 <tr key={String(r[cfg.key])} className="border-t border-lineL align-middle hover:bg-page">
                   {cfg.columns.map((c) => (
                     <td key={c.key} className={c.kind === "thumb" ? "w-[76px] py-2 pl-4" : "max-w-[280px] truncate px-4 py-3 text-ink"}>
@@ -218,7 +225,8 @@ export default function ResourceManager({ resource }: { resource: string }) {
                           </span>
                         )
                       ) : c.kind === "status" && statusField ? (
-                        <StatusSelect field={statusField} value={String(r[c.key])} label={`Tình trạng ${String(r[cfg.key])}`} onChange={(v) => quickSet(r, c.key, v)} />
+                        // Read-only here: drafts get the "Đăng tin" button, other changes go through "Sửa".
+                        <StatusPill option={statusField.options?.find((o) => o.value === String(r[c.key]))} />
                       ) : c.format ? (
                         c.format(r[c.key], r, lookups)
                       ) : (
@@ -232,6 +240,10 @@ export default function ResourceManager({ resource }: { resource: string }) {
                         <Link href={cfg.view(r)!} target="_blank" className="mr-4 text-[12px] font-semibold text-muted hover:text-esp">
                           Xem ↗
                         </Link>
+                      ) : cfg.publish ? (
+                        <button onClick={() => publish(r)} className="mr-4 rounded bg-gold px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-esp">
+                          {cfg.publish.label}
+                        </button>
                       ) : (
                         <span className="mr-4 text-[12px] text-soft" title="Bản nháp chưa có trang trên website">
                           Chưa đăng
@@ -254,6 +266,8 @@ export default function ResourceManager({ resource }: { resource: string }) {
             </tbody>
           </table>
         </div>
+        <Pager {...pager} />
+        </>
       )}
 
       {editing && (

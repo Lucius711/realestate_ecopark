@@ -277,6 +277,116 @@ const post = (path: string, body: unknown, headers: Record<string, string> = {})
   assert((await users.findOneBy({ username: staffName.toLowerCase() }))!.passwordHash!.startsWith("scrypt$32768,8,3$"), "legacy hash upgraded");
   await db.destroy();
 
+  // --- "Nhập / xuất Excel". Rules (decided with anh Tuấn): a row = one căn, matched by (tòa, mã căn, bán/thuê);
+  // new căn → draft; existing căn → giá / diện tích / tầng / hướng / phòng ngủ follow the file, photos / text / status stay;
+  // căn missing from the file are left alone; a file is never a reason to hide or delete anything.
+  {
+    const ExcelJS = (await import("exceljs")).default;
+    const tag = `ZT${Date.now() % 100000}`; // a fresh tòa per run
+    const HEAD = ["", "Toà", "Mã căn", "Loại hình", "Hướng", "Tầng", "Diện tích", "Giá bán", "Giá thuê"];
+    const book = async (rows: unknown[][]) => {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Test");
+      ws.addRow(HEAD);
+      rows.forEach((r) => ws.addRow(r));
+      return Buffer.from(await wb.xlsx.writeBuffer());
+    };
+    const upload = async (dry: boolean, file: Buffer, token: string | null = admin) => {
+      const body = new FormData();
+      body.append("file", new Blob([new Uint8Array(file)]), "gia.xlsx");
+      return fetch(`${API}/admin/import/units${dry ? "?dryRun=1" : ""}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body });
+    };
+    type L = Record<string, unknown> & { code: string; unitCode: string | null; type: string };
+    const listings = async () => ((await (await get("/admin/properties", admin)).json()) as L[]).filter((p) => String(p.unitCode ?? p.title).includes(tag));
+    const unit = async (unitCode: string, type: string) => (await listings()).find((p) => p.unitCode === unitCode && p.type === type);
+    const del = (path: string) => fetch(`${API}${path}`, { method: "DELETE", headers: { Authorization: `Bearer ${admin}` } });
+    const u1201 = `${tag}-1201`;
+
+    const first = await book([
+      ["Quận Đảo", tag, `${tag} 1201`, "2 NGỦ", "TB", 12, "61,3", "5,4 BP", "9tr"],
+      ["", tag, "STUDIO", "STUDIO", "", "", "33", "3 tỷ", ""],
+    ]);
+    assert.equal((await upload(true, first, null)).status, 401, "import needs admin");
+    const dry = await (await upload(true, first)).json();
+    assert.deepEqual(dry.summary, { create: 2, update: 0, same: 0, error: 1 }, "preview counts listings");
+    assert.deepEqual(dry.buildings, [{ name: tag, district: "Quận Đảo" }], "new tòa announced");
+    assert.match(dry.rows[1].errors.join(), /STUDIO/, "bad code reported with its row");
+    assert.equal((await listings()).length, 0, "preview saved nothing");
+
+    assert.deepEqual((await (await upload(false, first)).json()).summary, { create: 2, update: 0, same: 0, error: 1 });
+    const sale = (await unit(u1201, "resale"))!;
+    const rent = (await unit(u1201, "rent"))!;
+    assert.deepEqual([sale.status, sale.priceMillion, sale.priceLabel, sale.areaM2, sale.floorLabel, sale.direction, sale.images], ["draft", 5400, "5,4 tỷ", 61.3, "Tầng 12", "Tây Bắc", []], "sale listing as draft");
+    assert.equal(rent.priceLabel, "9 triệu/tháng", "rent listing for the same căn");
+    assert.notEqual(sale.code, rent.code, "two listings, two internal codes");
+    const tower = ((await (await get("/admin/buildings", admin)).json()) as { id: number; name: string; district: string }[]).find((b) => b.name === tag)!;
+    assert.deepEqual([tower.district, sale.buildingId, rent.buildingId], ["Quận Đảo", tower.id, tower.id], "tòa created, both listings linked");
+    assert.equal((await get(`/properties/${sale.code}`)).status, 404, "draft is not public");
+
+    // the admin adds a photo + text and publishes; then re-imports: numbers follow the file, the rest stays
+    assert.equal((await put(`/admin/properties/${sale.code}`, { status: "available" }, admin)).status, 400, "no photo → can't publish");
+    assert.equal((await put(`/admin/properties/${sale.code}`, { images: ["/images/aerial-park.webp"], description: "Tự viết", title: "Tiêu đề tự viết", status: "available" }, admin)).status, 200);
+    // mã căn is the real flat number: brokers keep it to themselves, so the public API never returns it
+    const pub = await (await get(`/properties/${sale.code}`)).json();
+    assert.equal(pub.code, sale.code, "published listing is public");
+    assert(!("unitCode" in pub), "public detail hides the mã căn");
+    assert(((await (await get("/properties?type=resale")).json()) as Record<string, unknown>[]).every((p) => !("unitCode" in p)), "public list hides the mã căn");
+    const same = await (await upload(true, first)).json();
+    assert.deepEqual(same.summary, { create: 0, update: 0, same: 2, error: 1 }, "unchanged file → nothing to update");
+    const second = await book([["Quận Đảo", tag, `${tag} 1201`, "3 NGỦ", "TB", 12, "61,3", "5,2 BP", "9tr"]]);
+    const preview = await (await upload(true, second)).json();
+    assert.deepEqual(preview.rows[0].listings[0].changes, [{ field: "priceMillion", label: "Giá", from: "5,4 tỷ", to: "5,2 tỷ" }, { field: "bedrooms", label: "Phòng ngủ", from: "2", to: "3" }], "preview shows old → new");
+    assert.deepEqual((await (await upload(false, second)).json()).summary, { create: 0, update: 2, same: 0, error: 0 }, "bedrooms belong to the căn: both listings update");
+    const after = (await unit(u1201, "resale"))!;
+    assert.deepEqual([after.code, after.priceLabel, after.bedrooms, after.status, after.title, after.description, after.images], [sale.code, "5,2 tỷ", 3, "available", "Tiêu đề tự viết", "Tự viết", ["/images/aerial-park.webp"]], "numbers from the file, the rest kept");
+
+    // bug A: the owner stops selling and only rents → the sale listing must never get the rent price
+    const rentOnly = await book([["Quận Đảo", tag, `${tag} 1201`, "3 NGỦ", "TB", 12, "61,3", "", "10tr"]]);
+    const ro = await (await upload(false, rentOnly)).json();
+    assert.equal((await unit(u1201, "resale"))!.priceLabel, "5,2 tỷ", "sale listing keeps its sale price");
+    assert.equal((await unit(u1201, "rent"))!.priceLabel, "10 triệu/tháng", "rent listing gets the new rent");
+    assert.match(ro.rows[0].warnings.join(), /không còn giá bán/, "missing sale price is flagged, nothing hidden");
+
+    // căn missing from the file is left alone
+    await upload(false, await book([["Quận Đảo", tag, `${tag} 0909`, "2 NGỦ", "", 9, 60, "4 tỷ", ""]]));
+    assert.equal((await unit(u1201, "resale"))!.status, "available", "absent căn not hidden");
+
+    // bug C: a căn typed in by hand (with its Mã căn) is updated by the file, not duplicated
+    const manual = await (await post("/admin/properties", { code: `CN-${tag}`, type: "resale", title: `Căn 0707 nhập tay ${tag}`, priceLabel: "4 tỷ", priceMillion: 4000, district: "Quận Đảo", areaM2: 60, buildingId: tower.id, unitCode: `${tag}-0707`, images: ["/images/aerial-park.webp"] }, { Authorization: `Bearer ${admin}` })).json();
+    const m = await (await upload(false, await book([["Quận Đảo", tag, `${tag} 0707`, "2 NGỦ", "", 7, 60, "4,2 tỷ", ""]]))).json();
+    assert.deepEqual(m.summary, { create: 0, update: 1, same: 0, error: 0 }, "matched the hand-made listing");
+    assert.equal((await unit(`${tag}-0707`, "resale"))!.code, manual.code, "same listing, no duplicate");
+
+    // listings made by the first version of the import (code = mã căn, "-T" for rent, no unitCode) are recognised, not duplicated
+    const legacyBody = (code: string, type: string, price: string, million: number) => ({ code, type, title: `Căn cũ ${tag}`, priceLabel: price, priceMillion: million, district: "Quận Đảo", areaM2: 50, buildingId: tower.id, images: [], status: "draft" });
+    await post("/admin/properties", legacyBody(`${tag}-0505`, "resale", "3 tỷ", 3000), { Authorization: `Bearer ${admin}` });
+    await post("/admin/properties", legacyBody(`${tag}-0505-T`, "rent", "8 triệu/tháng", 8), { Authorization: `Bearer ${admin}` });
+    const lg = await (await upload(false, await book([["Quận Đảo", tag, `${tag} 0505`, "", "", "", 50, "3,1 tỷ", "8tr"]]))).json();
+    assert.deepEqual(lg.summary, { create: 0, update: 1, same: 1, error: 0 }, "old-style listings matched");
+    assert.deepEqual([(await unit(`${tag}-0505`, "resale"))?.code, (await unit(`${tag}-0505`, "rent"))?.code], [`${tag}-0505`, `${tag}-0505-T`], "and given their mã căn");
+
+    // export → the same columns → re-import changes nothing
+    const exp = await get(`/admin/export/units?building=${tower.id}`, admin);
+    assert.equal(exp.status, 200);
+    assert.match(exp.headers.get("content-type") ?? "", /spreadsheetml/);
+    const roundTrip = await (await upload(true, Buffer.from(await exp.arrayBuffer()))).json();
+    assert.deepEqual(roundTrip.summary, { create: 0, update: 0, same: 6, error: 0 }, "exported file re-imports as unchanged");
+    assert.equal((await get("/admin/export/units", null as never)).status, 401, "export needs admin");
+    // the full export (seed listings typed by hand have no tòa / mã căn) must also come back without errors:
+    // those listings go to their own sheet, which the import leaves alone
+    const full = await (await upload(true, Buffer.from(await (await get("/admin/export/units", admin)).arrayBuffer()))).json();
+    assert.equal(full.summary.error, 0, `full export re-imports without errors: ${JSON.stringify(full.rows.find((r: { errors: string[] }) => r.errors.length))}`);
+    assert.equal(full.summary.create + full.summary.update, 0, "and changes nothing");
+
+    const tpl = await get("/admin/export/template", admin);
+    const tplRes = await (await upload(true, Buffer.from(await tpl.arrayBuffer()))).json();
+    assert.deepEqual([tplRes.notes, tplRes.rows.length > 0], [[], true], "template parses: example rows, instructions sheet ignored");
+
+    assert.equal((await upload(true, Buffer.from("not excel"))).status, 400, "non-Excel refused");
+    for (const p of await listings()) await del(`/admin/properties/${p.code}`);
+    await del(`/admin/buildings/${tower.id}`);
+  }
+
   // lockout after 5 wrong passwords
   for (let i = 0; i < 5; i++) assert.equal((await login(staffName, "wrong-password")).status, 401);
   assert.equal((await login(staffName, "staff-pass-123")).status, 429, "locked after 5 failures");

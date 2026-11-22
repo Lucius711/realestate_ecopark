@@ -11,6 +11,7 @@ import { AuthController, JwtGuard } from "./auth";
 import { CALLBACK_PATH, OAuthController } from "./oauth";
 import { CustomersController, MemberController } from "./member.controller";
 import { UPLOAD_DIR, UploadsController } from "./uploads";
+import { ExportController, ImportController } from "./import";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 
 // Load backend/.env when present (Node >= 20.12); real env vars still win.
@@ -73,7 +74,7 @@ export async function migrateLegacyData() {
     JwtModule.register({ secret: JWT_SECRET, signOptions: { expiresIn: process.env.JWT_EXPIRES_IN ?? "8h" } }),
   ],
   // Specific /admin/* controllers must come before AdminController, whose /admin/:resource would catch them.
-  controllers: [PublicController, CustomersController, UploadsController, AdminController, AuthController, OAuthController, MemberController],
+  controllers: [PublicController, CustomersController, UploadsController, ImportController, ExportController, AdminController, AuthController, OAuthController, MemberController],
   providers: [JwtGuard],
 })
 class AppModule {}

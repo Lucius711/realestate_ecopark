@@ -49,6 +49,8 @@ export type ResourceConfig = {
   key: string;
   /** Public page of a row; null when the site doesn't show it (e.g. a draft would 404). */
   view?: (row: Record<string, unknown>) => string | null;
+  /** "Đăng" button on rows that aren't public yet: sets `field` to `value`. If `blocked` returns a message, the edit form opens instead (with `value` preselected) and shows it. */
+  publish?: { field: string; value: string; label: string; blocked?: (row: Record<string, unknown>) => string | null };
   columns: Column[];
   /** Quick filter chips above the table (with counts), e.g. by status. */
   filter?: { key: string; options: Option[] };
@@ -126,11 +128,18 @@ export const RESOURCES: Record<string, ResourceConfig> = {
     singular: "căn",
     key: "code",
     view: (r) => (r.status !== "draft" ? `/property/${r.code}` : null),
+    publish: {
+      field: "status",
+      value: "available",
+      label: "Đăng tin",
+      blocked: (r) => (Array.isArray(r.images) && r.images.length ? null : "Tin cần ít nhất 1 ảnh để đăng. Thêm ảnh ở mục “Ảnh & video” rồi bấm Lưu — tình trạng đã chọn sẵn “Đang bán / cho thuê”."),
+    },
     columns: [
       { key: "images", label: "", kind: "thumb" },
       { key: "title", label: "Tiêu đề" },
       { key: "buildingId", label: "Tòa", format: (v, _r, lk) => String(buildingOf(lk, v)?.name ?? "—") },
       { key: "floorLabel", label: "Tầng" },
+      { key: "unitCode", label: "Mã căn" },
       { key: "code", label: "Mã nội bộ" },
       { key: "type", label: "Loại", format: (v) => TYPES.find((t) => t.value === v)?.label ?? String(v) },
       { key: "priceLabel", label: "Giá" },
@@ -141,6 +150,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       { name: "status", label: "Tình trạng", type: "radio", options: PROPERTY_STATUS, section: "Tình trạng" },
       { name: "type", label: "Loại", type: "select", options: TYPES, required: true, section: "Thông tin chính" },
       { name: "buildingId", label: "Tòa", type: "ref", ref: "buildings", refKey: "id", refLabel: "name", numeric: true, nullable: true, placeholder: "— Chưa chọn tòa —", hint: "Chọn tòa thì phân khu tự điền và khách thấy phí quản lý của tòa. Chưa có tòa? Thêm ở mục “Tòa nhà”.", section: "Thông tin chính" },
+      { name: "unitCode", label: "Mã căn", type: "text", nullable: true, placeholder: "SF2-2905", hint: "Như trong bảng giá Excel. Có tòa + mã căn thì lần nhập Excel sau cập nhật đúng tin này thay vì tạo tin mới. Khách không thấy.", section: "Thông tin chính" },
       { name: "district", label: "Phân khu", type: "ref", ref: "districts", refKey: "name", placeholder: "— Chọn phân khu —", required: true, hint: "Thêm hoặc đổi tên phân khu ở mục “Phân khu”.", section: "Thông tin chính" },
       { name: "floorLabel", label: "Tầng", type: "text", placeholder: "Tầng 12", section: "Thông tin chính" },
       { name: "direction", label: "Hướng", type: "select", options: DIRECTIONS, nullable: true, section: "Thông tin chính" },
@@ -152,7 +162,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       { name: "landArea", label: "Đây là diện tích đất (nhà phố, biệt thự)", type: "checkbox", section: "Giá & diện tích" },
       { name: "bedrooms", label: "Phòng ngủ", type: "number", nullable: true, placeholder: "2", section: "Giá & diện tích" },
       { name: "bathrooms", label: "Phòng tắm", type: "number", nullable: true, placeholder: "2", section: "Giá & diện tích" },
-      { name: "images", label: "Ảnh", type: "list", required: true, hint: "Ảnh đầu tiên là ảnh bìa. Bấm ← để đưa ảnh lên trước.", section: "Ảnh & video" },
+      { name: "images", label: "Ảnh", type: "list", hint: "Ảnh đầu tiên là ảnh bìa. Bấm ← để đưa ảnh lên trước. Cần ít nhất 1 ảnh để đăng; bản nháp (vd căn nhập từ Excel) chưa cần.", section: "Ảnh & video" },
       { name: "videoUrl", label: "Link video review", type: "text", nullable: true, placeholder: "https://www.tiktok.com/@.../video/...", hint: "TikTok hoặc YouTube. Có link → thẻ căn hiện ▶ Video và khách xem ngay trên trang.", section: "Ảnh & video" },
       { name: "furniture", label: "Nội thất", type: "text", nullable: true, placeholder: "Full nội thất", section: "Chi tiết" },
       { name: "legal", label: "Pháp lý", type: "text", nullable: true, placeholder: "Sổ hồng lâu dài", section: "Chi tiết" },
@@ -167,7 +177,8 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       return b ? { district: String(b.district) } : {};
     },
     // A copy starts as a draft, without the "đã xem thực tế" / pinned marks of the original, and gets its own code when saved.
-    copy: (r) => ({ ...r, code: undefined, status: "draft", pinned: false, verifiedAt: null }),
+    // The mã căn is cleared too: a tòa has one bán and one thuê listing per căn.
+    copy: (r) => ({ ...r, code: undefined, unitCode: null, status: "draft", pinned: false, verifiedAt: null }),
     beforeSave: (p, isNew, lk) => {
       const title = String(p.title ?? "").trim() || autoTitle(p as unknown as Values, lk);
       return { ...p, title, ...(isNew ? { code: newCode(String(p.type)) } : {}) };

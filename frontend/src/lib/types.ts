@@ -41,6 +41,8 @@ export interface Property {
   legal?: string | null;
   projectSlug?: string | null;
   buildingId?: number | null;
+  /** Mã căn from the price sheet (admin only). */
+  unitCode?: string | null;
   /** Joined by the API; customers see the building, never the internal `code`. */
   building?: Building | null;
   postedAt: string;

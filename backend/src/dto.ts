@@ -1,10 +1,9 @@
 import { BadRequestException } from "@nestjs/common";
 import { uploadBase } from "./uploads";
 import { PROPERTY_STATUSES } from "./entities";
-import { Type, plainToInstance } from "class-transformer";
+import { Transform, Type, plainToInstance } from "class-transformer";
 import {
   ArrayMaxSize,
-  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsDateString,
@@ -46,6 +45,10 @@ const SLUG_MSG = { message: "$property chỉ gồm chữ thường, số và d�
 const LINK = /^(\/[\w\-./?=&%#]*|https:\/\/[^\s]+)$/;
 
 export const PROPERTY_TYPES = ["rent", "resale", "project"] as const;
+
+/** Mã căn as typed → stored form: upper case, no accents, any run of spaces / dots / dashes → one "-" ("sf2.2905" → "SF2-2905"). */
+export const normUnitCode = (raw: string) =>
+  raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "D").toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const VIDEO_URL = /^https:\/\/(www\.|m\.)?(tiktok\.com|youtube\.com|youtu\.be)\/\S*$/;
 export const VIDEO_PLATFORMS = ["tiktok", "youtube"] as const;
 export const LEAD_STATUSES = ["new", "contacted", "closed"] as const;
@@ -62,7 +65,8 @@ export class PropertyDto {
   @IsNumber({ maxDecimalPlaces: 2 }) @Min(1) @Max(100_000) areaM2: number;
   @IsOptional() @IsBoolean() landArea?: boolean;
   @IsOptional() @IsString() @Length(0, 50) floorLabel?: string;
-  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(30) @SiteImage(true) images: string[];
+  // ≥ 1 image is required to publish, not for a draft (Excel imports arrive without photos) — checked in AdminController.
+  @IsArray() @ArrayMaxSize(30) @SiteImage(true) images: string[];
   @IsOptional() @Matches(VIDEO_URL, { message: "videoUrl phải là link https TikTok hoặc YouTube" }) @Length(1, 300) videoUrl: string | null;
   @IsOptional() @IsDateString() verifiedAt: string | null;
   @IsOptional() @IsString() @Length(0, 5000) description?: string;
@@ -71,6 +75,10 @@ export class PropertyDto {
   @IsOptional() @IsString() @Length(1, 50) legal: string | null;
   @IsOptional() @Matches(SLUG, SLUG_MSG) @Length(1, 60) projectSlug: string | null;
   @IsOptional() @IsInt() @Min(1) buildingId: number | null;
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === "string" ? normUnitCode(value) || null : value))
+  @Matches(/^[A-Z0-9][A-Z0-9-]{0,39}$/, { message: "Mã căn: chữ, số và dấu -, vd SF2-2905" })
+  unitCode: string | null;
   @IsOptional() @IsIn(PROPERTY_STATUSES) status?: (typeof PROPERTY_STATUSES)[number];
   @IsOptional() @IsBoolean() pinned?: boolean;
   @IsOptional() @IsDateString() postedAt?: string;

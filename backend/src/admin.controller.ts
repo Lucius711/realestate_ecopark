@@ -43,6 +43,7 @@ export class AdminController {
     if (r === "leads") throw new MethodNotAllowedException("Khách hàng tự gửi qua form, không tạo tay");
     const dto = await check(r as Name, body, false);
     await this.assertDistrict(r, dto);
+    this.assertImages(r, dto);
     const key = this.key(r);
     if (key !== "id" && (await repo.findOneBy(this.where(r, String((dto as Record<string, unknown>)[key]))))) throw new BadRequestException(`${key} đã tồn tại`);
     return this.afterSave(r, await this.save(repo, dto));
@@ -55,12 +56,21 @@ export class AdminController {
       throw new BadRequestException(`Phân khu “${name}” không có trong danh sách. Thêm ở mục Phân khu.`);
   }
 
+  /** A draft may have no photos yet (e.g. imported from Excel); publishing one needs at least one. */
+  private assertImages(r: string, row: object) {
+    const p = row as { status?: string; images?: unknown[] };
+    if (r === "properties" && (p.status ?? "available") !== "draft" && !p.images?.length)
+      throw new BadRequestException("Cần ít nhất 1 ảnh để đăng căn. Chưa có ảnh thì để tình trạng “Bản nháp”.");
+  }
+
   /** A unique name taken twice (e.g. two buildings called "S1") is a form error, not a 500. */
   private async save(repo: Repository<ObjectLiteral>, row: unknown) {
     try {
       return await repo.save(row as never);
     } catch (e) {
-      if ((e as { code?: string }).code === "23505") throw new BadRequestException("Tên này đã có rồi");
+      const err = e as { code?: string; detail?: string };
+      if (err.code === "23505" && err.detail?.includes("unitCode")) throw new BadRequestException("Tòa này đã có tin cùng loại (bán/thuê) với mã căn này. Sửa tin đó thay vì tạo mới.");
+      if (err.code === "23505") throw new BadRequestException("Tên này đã có rồi");
       throw e;
     }
   }
@@ -79,6 +89,7 @@ export class AdminController {
     const { [this.key(r)]: _ignored, id: _id, ...changes } = body ?? {}; // primary key is not editable
     const dto = await check(r as Name, changes, true);
     await this.assertDistrict(r, dto);
+    this.assertImages(r, { ...(found as object), ...dto });
     const name = (dto as { name?: string }).name;
     const old = (found as { name?: string }).name;
     if (r === "districts" && name && old && name !== old) {

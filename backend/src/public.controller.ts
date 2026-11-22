@@ -3,7 +3,7 @@ import { JwtService } from "@nestjs/jwt";
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsEmail, IsOptional, IsString, Length, Matches, ValidateIf } from "class-validator";
 import { In, Repository } from "typeorm";
-import { Building, District, LISTED, Lead, LivingCost, PUBLIC, Project, Property, Slide, Testimonial, Video } from "./entities";
+import { Building, District, LISTED, Lead, LivingCost, PUBLIC, Project, Property, Slide, Testimonial, Video, publicListing } from "./entities";
 import type { JwtUser } from "./auth";
 import { SlidingWindow } from "./rate-limit";
 
@@ -44,7 +44,7 @@ export class PublicController {
   /** Attach each listing's building (name, phí quản lý), so pages never need the internal id. */
   private async withBuilding(list: Property[]) {
     const byId = new Map((await this.buildings.find()).map((b) => [b.id, b]));
-    return list.map((p) => ({ ...p, building: (p.buildingId != null && byId.get(p.buildingId)) || null }));
+    return list.map((p) => ({ ...publicListing(p), building: (p.buildingId != null && byId.get(p.buildingId)) || null }));
   }
 
   @Get("properties/:code")

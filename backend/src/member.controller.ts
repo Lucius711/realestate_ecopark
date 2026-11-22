@@ -4,7 +4,7 @@ import { IsEmail, IsIn, IsInt, IsNumber, IsOptional, IsString, Length, Matches, 
 import { DataSource, In, Repository } from "typeorm";
 import { JwtService } from "@nestjs/jwt";
 import { JwtGuard, Roles, profileOf, sendVerifyEmail, type JwtUser } from "./auth";
-import { Favorite, LISTED, Lead, PUBLIC, Property, SavedSearch, User } from "./entities";
+import { Favorite, LISTED, Lead, PUBLIC, Property, SavedSearch, User, publicListing } from "./entities";
 import { PROPERTY_TYPES } from "./dto";
 
 type Req = { user: JwtUser };
@@ -78,7 +78,7 @@ export class MemberController {
     const favs = await this.favs.find({ where: { userId: req.user.sub }, order: { createdAt: "DESC" } });
     const props = await this.db.getRepository(Property).findBy({ code: In(favs.map((f) => f.propertyCode)), status: In(PUBLIC) }); // a sold ♡ stays, marked "ĐÃ GIAO DỊCH"
     const byCode = new Map(props.map((p) => [p.code, p]));
-    return favs.flatMap((f) => (byCode.has(f.propertyCode) ? [byCode.get(f.propertyCode)!] : []));
+    return favs.flatMap((f) => (byCode.has(f.propertyCode) ? [publicListing(byCode.get(f.propertyCode)!)] : []));
   }
 
   @Post("favorites/:code")

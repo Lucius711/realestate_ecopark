@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pager, usePaged } from "./Pager";
 import Empty from "../Empty";
 import { Icon } from "../Icons";
 import { adminFetch } from "@/lib/adminApi";
@@ -39,6 +40,8 @@ export default function LeadsManager() {
 
   const counts = useMemo(() => ({ all: leads?.length ?? 0, new: 0, contacted: 0, closed: 0, ...Object.fromEntries((["new", "contacted", "closed"] as const).map((s) => [s, leads?.filter((l) => l.status === s).length ?? 0])) }), [leads]);
   const shown = (leads ?? []).filter((l) => (filter === "all" || l.status === filter) && (!q || `${l.name} ${l.phone} ${l.email ?? ""} ${l.propertyCode ?? ""}`.toLowerCase().includes(q.toLowerCase())));
+  const leadPage = usePaged(shown, `${filter}|${q}`);
+  const customerPage = usePaged(customers ?? [], "customers");
 
   async function setStatus(l: Lead, status: Lead["status"]) {
     setLeads((ls) => ls && ls.map((x) => (x.id === l.id ? { ...x, status } : x)));
@@ -115,7 +118,7 @@ export default function LeadsManager() {
                   </tr>
                 </thead>
                 <tbody>
-                  {shown.map((l) => (
+                  {leadPage.rows.map((l) => (
                     <tr key={l.id} className="border-t border-lineL align-top hover:bg-page">
                       <td className="whitespace-nowrap px-4 py-3 text-muted">{when(l.createdAt)}</td>
                       <td className="px-4 py-3 font-semibold text-ink">
@@ -157,6 +160,7 @@ export default function LeadsManager() {
               </table>
             </div>
           )}
+          <Pager {...leadPage.pager} />
         </>
       ) : customers && !customers.length ? (
         <Empty>Chưa có khách nào tạo tài khoản.</Empty>
@@ -173,7 +177,7 @@ export default function LeadsManager() {
               </tr>
             </thead>
             <tbody>
-              {(customers ?? []).map((c) => (
+              {customerPage.rows.map((c) => (
                 <tr key={c.id} className="border-t border-lineL align-top hover:bg-page">
                   <td className="px-4 py-3">
                     <div className="font-semibold text-ink">{c.fullName || c.username || c.email}</div>
@@ -216,6 +220,7 @@ export default function LeadsManager() {
           </table>
         </div>
       )}
+      {tab === "customers" && <Pager {...customerPage.pager} />}
     </div>
   );
 }
