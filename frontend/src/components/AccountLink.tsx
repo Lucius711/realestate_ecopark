@@ -18,7 +18,7 @@ export default function AccountLink({ label }: { label: string }) {
   return (
     <span className="flex items-center gap-3">
       {isAdmin(me) && (
-        <Link href="/admin" className="rounded-full bg-gold px-3 py-[5px] text-[11px] font-bold tracking-[0.08em] text-white hover:bg-[#9c7a44]">
+        <Link href="/admin" className="rounded-full bg-gold px-3 py-[5px] text-[11px] font-bold tracking-[0.08em] text-white hover:bg-[#0b5a3b]">
           QUẢN TRỊ
         </Link>
       )}

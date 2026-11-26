@@ -42,7 +42,7 @@ export default function DistrictMap() {
         <ul className="flex flex-col gap-3">
           {d.items.map((a) => (
             <li key={a} className="flex items-center gap-2.5 text-[14px]">
-              <Icon name="pin" size={15} className="shrink-0 text-[#E2A07F]" /> {a}
+              <Icon name="pin" size={15} className="shrink-0 text-[#f2a8c9]" /> {a}
             </li>
           ))}
         </ul>

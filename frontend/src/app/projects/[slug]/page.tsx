@@ -234,7 +234,7 @@ export default async function ProjectPage({
               </div>
               <div className="flex flex-col gap-2 p-7">
                 <h3 className="text-[18px] font-bold">{pol.title}</h3>
-                <p className="text-[14px] leading-relaxed text-[#D8CDBE]">
+                <p className="text-[14px] leading-relaxed text-[#cfe0d4]">
                   {pol.detail}
                 </p>
               </div>

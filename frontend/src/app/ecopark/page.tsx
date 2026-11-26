@@ -37,7 +37,7 @@ export default function EcoparkPage() {
         <Highlights />
       </section>
 
-      <section id="map" className="gutter relative flex flex-col items-center gap-12 overflow-hidden bg-[#7A6B5C] pb-20">
+      <section id="map" className="gutter relative flex flex-col items-center gap-12 overflow-hidden bg-[#4e6355] pb-20">
         <div className="bg-white px-10 py-5 text-center md:px-16">
           <p className="text-[12px] font-bold text-esp">TÌM KIẾM</p>
           <h2 className="text-[26px] font-extrabold text-esp md:text-[38px]">PHÂN KHU THEO BẢN ĐỒ</h2>

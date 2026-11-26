@@ -27,7 +27,7 @@ export default function VideoModal({ video, onClose }: { video: Video; onClose: 
     : null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={video.title} className="fixed inset-0 z-[70] flex animate-fadeIn items-center justify-center bg-[#0f0d0a]/[.88] p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={video.title} className="fixed inset-0 z-[70] flex animate-fadeIn items-center justify-center bg-[#06180f]/[.88] p-4" onClick={onClose}>
       <button ref={closeRef} onClick={onClose} aria-label="Đóng" className="absolute right-6 top-6 text-white hover:text-goldL">
         <Icon name="close" size={28} />
       </button>

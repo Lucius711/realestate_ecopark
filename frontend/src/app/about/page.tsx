@@ -42,7 +42,7 @@ export default function AboutPage() {
   return (
     <Shell>
       <MeetTuan t={dict.vi.meet} aboutHref="#contact" heading={"GẶP GỠ\nTUẤN"} />
-      <section className="gutter flex flex-col items-center gap-12 bg-[#4A3F33] py-20 text-white">
+      <section className="gutter flex flex-col items-center gap-12 bg-[#1a4a32] py-20 text-white">
         <div className="text-center">
           <p className="text-[20px] font-bold tracking-[0.06em]">TẠI SAO</p>
           <h2 className="text-[44px] font-extrabold md:text-[64px]">CHỌN TÔI</h2>

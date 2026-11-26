@@ -6,7 +6,7 @@ export default function RequestCta({ title = "Chưa thấy căn phù hợp?", su
     <section className="gutter flex flex-wrap items-center justify-between gap-6 bg-esp py-10">
       <div className="flex flex-col gap-1">
         <h2 className="text-[26px] font-extrabold text-white">{title}</h2>
-        <p className="text-[14px] text-[#D8CDBE]">{sub}</p>
+        <p className="text-[14px] text-[#cfe0d4]">{sub}</p>
       </div>
       <Link href="#contact" className="btn-gold">
         {cta}

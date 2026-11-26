@@ -12,7 +12,7 @@ export const input = "h-10 w-full rounded border border-line bg-white px-3 text-
 /** Colour per meaning; always paired with text so colour is never the only signal. */
 export const TONE: Record<Tone, { pill: string; dot: string; card: string }> = {
   green: { pill: "bg-[#E8F3EC] text-verified", dot: "bg-verified", card: "border-verified bg-[#F3FAF5]" },
-  amber: { pill: "bg-[#FBF0DC] text-[#8A5A0B]", dot: "bg-[#C98A1B]", card: "border-[#C98A1B] bg-[#FDF8EE]" },
+  amber: { pill: "bg-[#f7faf4] text-[#8A5A0B]", dot: "bg-[#C98A1B]", card: "border-[#C98A1B] bg-[#f7faf4]" },
   dark: { pill: "bg-esp text-white", dot: "bg-esp", card: "border-esp bg-cream" },
   gray: { pill: "bg-page text-muted", dot: "bg-soft", card: "border-line bg-page" },
 };
