@@ -3,15 +3,15 @@ import { Icon } from "../Icons";
 import BookingForm from "./BookingForm";
 import { CONTACT } from "@/lib/contact";
 import type { PropertyStatus } from "@/lib/types";
+import type { Lang } from "@/lib/i18n";
+import { tp } from "@/lib/i18n-pages";
 
-const NOTICE: Partial<Record<PropertyStatus, { title: string; text: string }>> = {
-  deposit: { title: "Căn này đã có khách đặt cọc", text: "Nếu giao dịch không thành, anh Tuấn sẽ báo lại. Trong lúc chờ, xem các căn tương tự đang trống." },
-  sold: { title: "Căn này đã giao dịch", text: "Anh Tuấn vẫn còn nhiều căn tương tự trong cùng phân khu — xem bên dưới hoặc gọi để được gợi ý." },
-};
 
 /** Sticky agent card (forest glass): call + Zalo, then the "Đặt lịch xem nhà" form, or a pointer to similar listings once deposited/sold. */
-export default function AgentCard({ propertyCode, source, status = "available", similarHref }: { propertyCode?: string; source?: string; status?: PropertyStatus; similarHref?: string }) {
-  const notice = NOTICE[status];
+export default function AgentCard({ propertyCode, source, status = "available", similarHref, lang = "vi" }: { propertyCode?: string; source?: string; status?: PropertyStatus; similarHref?: string; lang?: Lang }) {
+  const t = tp(lang);
+  const d = t.detail;
+  const notice = status === "deposit" || status === "sold" ? d.notice[status] : undefined;
   return (
     <aside className="pd-agent">
       <div className="who">
@@ -19,16 +19,16 @@ export default function AgentCard({ propertyCode, source, status = "available", 
           <Image src="/images/tuan-portrait.webp" alt="" fill sizes="60px" />
         </span>
         <div>
-          <p className="nm">Nguyễn Hồng Tuấn</p>
-          <p className="rl">Chuyên viên bất động sản Ecopark</p>
+          <p className="nm">{t.common.brand}</p>
+          <p className="rl">{d.role}</p>
         </div>
       </div>
       <div className="cta">
         <a href={`tel:${CONTACT.phoneTel}`} className="g-btn lime">
-          <Icon name="phone" size={15} /> Gọi {CONTACT.phone}
+          <Icon name="phone" size={15} /> {t.common.call} {CONTACT.phone}
         </a>
         <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer" className="g-btn line">
-          Nhắn Zalo
+          {t.common.zalo}
         </a>
       </div>
       {notice ? (
@@ -37,17 +37,17 @@ export default function AgentCard({ propertyCode, source, status = "available", 
           <p className="d">{notice.text}</p>
           {similarHref && (
             <a href={similarHref} className="g-btn lime">
-              Xem căn tương tự <i>›</i>
+              {d.similarCta} <i>›</i>
             </a>
           )}
         </div>
       ) : (
         <div className="box">
-          <p className="t">Đặt lịch xem nhà</p>
-          <BookingForm propertyCode={propertyCode} source={source} cta="Đặt lịch xem" />
+          <p className="t">{d.book}</p>
+          <BookingForm propertyCode={propertyCode} source={source} cta={d.bookCta} />
         </div>
       )}
-      <p className="ft">Phản hồi trong 15 phút · Miễn phí dẫn xem</p>
+      <p className="ft">{d.reply}</p>
     </aside>
   );
 }

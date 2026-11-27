@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { tp } from "@/lib/i18n-pages";
+import { useLang } from "@/lib/lang";
 
 const KEY = "g-intro-seen";
 // Real Ecopark photos; the last one matches the hero, so the expanding frame lands on the same scene.
 // Reel frames are small copies (public/images/intro, ~20–50 KB); only the landing image is full size since it fills the screen.
 const REEL = ["/images/intro/aerial-park.webp", "/images/intro/flower-bridge.webp", "/images/intro/evening-street.webp", "/images/intro/forest-rays.webp", "/images/intro/sunset-road.webp", "/images/intro/morning-jog.webp", "/images/towers-bougainvillea.webp"];
 const DAYS = 7; // a returning visitor skips the intro for a week
-const LEFT = "Nguyễn Hồng";
-const RIGHT = "Tuấn";
 
 /**
  * First-visit intro in the award-site "image reel → hero" style (no percentage):
@@ -21,6 +21,7 @@ const RIGHT = "Tuấn";
  */
 export default function IntroLoader() {
   const root = useRef<HTMLDivElement>(null);
+  const t = tp(useLang()).intro;
 
   useEffect(() => {
     const el = root.current;
@@ -100,12 +101,12 @@ export default function IntroLoader() {
     ));
 
   return (
-    <div ref={root} className="g-loader" role="status" aria-label="Đang tải trang">
-      <span className="g-ld-meta tl" data-w="Bất động sản Ecopark" aria-hidden />
-      <span className="g-ld-meta tr" data-w="Văn Giang · Hưng Yên" aria-hidden />
+    <div ref={root} className="g-loader" role="status" aria-label={t.loading}>
+      <span className="g-ld-meta tl" data-w={t.tl} aria-hidden />
+      <span className="g-ld-meta tr" data-w={t.tr} aria-hidden />
       <div className="g-ld-row">
         <span className="g-ld-l" aria-hidden>
-          {letters(LEFT, 0)}
+          {letters(t.left, 0)}
         </span>
         <span className="g-ld-frame">
           {REEL.map((src) => (
@@ -114,13 +115,13 @@ export default function IntroLoader() {
           ))}
         </span>
         <span className="g-ld-r" aria-hidden>
-          {letters(RIGHT, LEFT.length)}
+          {letters(t.right, t.left.length)}
         </span>
       </div>
       <span className="g-ld-line" aria-hidden>
         <i />
       </span>
-      <span className="g-ld-meta bl" data-w="An cư giữa miền xanh" aria-hidden />
+      <span className="g-ld-meta bl" data-w={t.bl} aria-hidden />
       <span className="g-ld-meta br" data-w={`© ${new Date().getFullYear()}`} aria-hidden />
     </div>
   );

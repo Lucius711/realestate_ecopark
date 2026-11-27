@@ -1,3 +1,5 @@
+import type { Lang } from "./i18n";
+import { tp } from "./i18n-pages";
 import type { Video } from "./types";
 
 /** A listing's review link (TikTok / YouTube) as the Video the popup player understands. Null for links we can't embed. */
@@ -17,4 +19,4 @@ export function videoFromUrl(url: string | null | undefined, title: string, thum
 }
 
 /** "✓ Đã xem thực tế · 12/10/2026" */
-export const verifiedLabel = (iso: string) => `Đã xem thực tế · ${new Date(iso).toLocaleDateString("vi-VN")}`;
+export const verifiedLabel = (iso: string, lang: Lang = "vi") => tp(lang).format.verified(new Date(iso).toLocaleDateString(tp(lang).common.dateLocale));

@@ -6,6 +6,7 @@ import { authHeader } from "@/lib/auth";
 import type { LeadInput } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import { dict } from "@/lib/i18n";
+import { tp } from "@/lib/i18n-pages";
 
 type State = "closed" | "ok" | "error";
 const Ctx = createContext<{ submit: (lead: LeadInput) => Promise<boolean>; showSuccess: () => void } | null>(null);
@@ -52,7 +53,7 @@ export function LeadProvider({ children, lang = "vi" }: { children: ReactNode; l
               )}
             </svg>
             <h2 id="lead-title" className="text-[28px] font-extrabold text-esp">
-              {state === "ok" ? t.title : "Lỗi gửi yêu cầu"}
+              {state === "ok" ? t.title : tp(lang).lead.error}
             </h2>
             <p className="text-[15px] text-muted">{state === "ok" ? t.body : t.error}</p>
             <button ref={closeRef} className="btn-dark mt-1" onClick={() => setState("closed")}>

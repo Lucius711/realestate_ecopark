@@ -1,12 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/L";
+import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AccountLink from "../AccountLink";
 import { CONTACT } from "@/lib/contact";
 import { dict, type Lang } from "@/lib/i18n";
+import { tp } from "@/lib/i18n-pages";
+import { switchLang } from "@/lib/href";
 
 export const Leaf = ({ size = 32 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden style={{ flex: "none" }}>
@@ -36,7 +39,9 @@ export default function GreenNav({
   overlay?: boolean;
 }) {
   const t = dict[lang];
-  const path = usePathname();
+  const p = tp(lang);
+  const full = usePathname();
+  const path = switchLang(full, "vi"); // same page without the /en prefix
   const [mode, setMode] = useState<"top" | "dark" | "solid">(overlay ? "top" : "solid");
   const [hidden, setHidden] = useState(false);
   const [mega, setMega] = useState(false);
@@ -45,7 +50,7 @@ export default function GreenNav({
   const menu = useRef<HTMLElement>(null);
   const ind = useRef<HTMLSpanElement>(null);
   const prog = useRef<HTMLSpanElement>(null);
-  const home = lang === "en" ? "/en" : "/";
+  const home = "/"; // <Link> adds /en on the English site
 
   const links = [
     { href: home, label: t.green.home },
@@ -117,17 +122,17 @@ export default function GreenNav({
   return (
     <header className={cls} onMouseLeave={closeMega}>
       <span className="g-nprog" ref={prog} aria-hidden />
-      <Link href={home} className="g-logo" aria-label="Nguyễn Hồng Tuấn – trang chủ">
+      <Link href={home} className="g-logo" aria-label={p.common.homeAria}>
         <span className="g-logo-disc">
           <Leaf size={34} />
         </span>
         <span>
-          Nguyễn Hồng Tuấn
-          <small>Bất động sản Ecopark</small>
+          {p.common.brand}
+          <small>{p.common.brandSub}</small>
         </span>
       </Link>
 
-      <nav className="g-menu" aria-label="Chính" ref={menu} onMouseLeave={rest}>
+      <nav className="g-menu" aria-label={p.nav.menu} ref={menu} onMouseLeave={rest}>
         <span className="g-ind" ref={ind} aria-hidden />
         {links.map((l, i) =>
           l.mega ? (
@@ -159,8 +164,8 @@ export default function GreenNav({
           <AccountLink label={t.nav.login} />
         </span>
         <span className="g-lang">
-          {lang === "vi" ? <b>VI</b> : <Link href="/">VI</Link>}
-          {lang === "en" ? <b>EN</b> : <Link href="/en">EN</Link>}
+          {lang === "vi" ? <b>VI</b> : <NextLink href={switchLang(full, "vi")}>VI</NextLink>}
+          {lang === "en" ? <b>EN</b> : <NextLink href={switchLang(full, "en")}>EN</NextLink>}
         </span>
         <Link href="#contact" className="g-cta">
           <span>{t.green.book}</span>
@@ -170,7 +175,7 @@ export default function GreenNav({
             </svg>
           </i>
         </Link>
-        <button className={`g-burger ${mob ? "x" : ""}`} aria-label={mob ? "Đóng menu" : "Mở menu"} aria-expanded={mob} aria-controls="g-drawer" onClick={() => setMob((m) => !m)}>
+        <button className={`g-burger ${mob ? "x" : ""}`} aria-label={mob ? p.nav.closeMenu : p.nav.openMenu} aria-expanded={mob} aria-controls="g-drawer" onClick={() => setMob((m) => !m)}>
           <span />
           <span />
           <span />
@@ -197,7 +202,7 @@ export default function GreenNav({
           <div className="g-mside">
             {districts.length > 0 && (
               <div className="g-mdist">
-                <p>{lang === "vi" ? "Theo phân khu" : "By district"}</p>
+                <p>{p.nav.byDistrict}</p>
                 {districts.slice(0, 6).map((d) => (
                   <Link key={d.name} href={`/can-ho?district=${encodeURIComponent(d.name)}`} tabIndex={mega ? 0 : -1}>
                     {d.name}
@@ -205,18 +210,18 @@ export default function GreenNav({
                   </Link>
                 ))}
                 <Link href="/can-ho" className="all" tabIndex={mega ? 0 : -1}>
-                  {lang === "vi" ? "Tất cả bất động sản →" : "All properties →"}
+                  {p.nav.allProps} →
                 </Link>
               </div>
             )}
             <div className="g-mcard">
               <Image src="/images/tuan-portrait.webp" alt="" width={52} height={52} />
               <div>
-                <b>{lang === "vi" ? "Tư vấn 1:1 cùng Tuấn" : "1:1 advice with Tuan"}</b>
-                <small>{lang === "vi" ? "Gọi hoặc nhắn Zalo, phản hồi trong ngày" : "Call or message on Zalo, same-day reply"}</small>
+                <b>{p.nav.advice}</b>
+                <small>{p.nav.adviceSub}</small>
                 <span>
                   <a href={`tel:${CONTACT.phoneTel}`} tabIndex={mega ? 0 : -1}>
-                    {lang === "vi" ? "Gọi" : "Call"} {CONTACT.phone}
+                    {p.common.call} {CONTACT.phone}
                   </a>
                   <a href={CONTACT.zalo} target="_blank" rel="noopener noreferrer" tabIndex={mega ? 0 : -1}>
                     Zalo
@@ -236,7 +241,7 @@ export default function GreenNav({
         </Link>
         <p style={{ ["--i" as string]: 1 }}>{t.nav.properties}</p>
         <Link href="/can-ho" style={{ ["--i" as string]: 2 }}>
-          {lang === "vi" ? "Tất cả bất động sản" : "All properties"}
+          {p.nav.allProps}
         </Link>
         {t.nav.cats.map((c, i) => (
           <Link key={c.slug} href={`/properties/${c.slug}`} style={{ ["--i" as string]: i + 3 }} className="sub">
@@ -253,7 +258,7 @@ export default function GreenNav({
           {cap(t.nav.account)}
         </Link>
         <div className="g-dfoot" style={{ ["--i" as string]: 11 }}>
-          <Link href={lang === "vi" ? "/en" : "/"}>{lang === "vi" ? "English" : "Tiếng Việt"}</Link>
+          <NextLink href={switchLang(full, lang === "vi" ? "en" : "vi")}>{p.nav.otherLang}</NextLink>
           <Link href="#contact" className="g-btn lime">
             {t.green.book} <i>›</i>
           </Link>

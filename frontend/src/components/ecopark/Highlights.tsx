@@ -3,17 +3,20 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Icon } from "../Icons";
+import type { Lang } from "@/lib/i18n";
+import { tp } from "@/lib/i18n-pages";
 
 const ITEMS = [
-  { img: "/images/evening-street.webp", title: "ĐIỂM ĐẾN NỔI BẬT", text: "Hồ Thiên Nga, công viên Mùa Xuân và phố đi bộ cuối tuần — nơi cư dân dạo bộ, đạp xe và tụ họp." },
-  { img: "/images/flower-bridge.webp", title: "CẦU HOA", text: "Cây cầu phủ hoa giấy, góc check-in quen thuộc của cư dân và du khách." },
-  { img: "/images/morning-jog.webp", title: "ĐƯỜNG CHẠY VEN HỒ", text: "Hàng chục km đường dạo dưới tán cây, sáng sớm luôn rộn ràng người chạy bộ." },
+  { img: "/images/evening-street.webp" },
+  { img: "/images/flower-bridge.webp" },
+  { img: "/images/morning-jog.webp" },
 ];
 
 /** Figma 7:722 "About Ecopark" right column: photo + caption card + prev/next. */
-export default function Highlights() {
+export default function Highlights({ lang = "vi" }: { lang?: Lang }) {
+  const t = tp(lang);
   const [i, setI] = useState(0);
-  const it = ITEMS[i];
+  const it = { ...ITEMS[i], ...t.ecopark.highlights[i] };
   const go = (d: number) => setI((i + d + ITEMS.length) % ITEMS.length);
   return (
     <div className="flex flex-col gap-5">
@@ -27,10 +30,10 @@ export default function Highlights() {
         </div>
       </div>
       <div className="flex">
-        <button onClick={() => go(-1)} aria-label="Ảnh trước" className="flex size-11 items-center justify-center bg-esp text-white">
+        <button onClick={() => go(-1)} aria-label={t.detail.prevPhoto} className="flex size-11 items-center justify-center bg-esp text-white">
           <Icon name="chevL" size={18} />
         </button>
-        <button onClick={() => go(1)} aria-label="Ảnh sau" className="flex size-11 items-center justify-center bg-gold text-white">
+        <button onClick={() => go(1)} aria-label={t.detail.nextPhoto} className="flex size-11 items-center justify-center bg-gold text-white">
           <Icon name="chevR" size={18} />
         </button>
       </div>

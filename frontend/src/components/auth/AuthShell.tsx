@@ -1,25 +1,29 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/L";
 import { Icon } from "../Icons";
 import { API } from "@/lib/api";
+import type { Lang } from "@/lib/i18n";
+import { tp } from "@/lib/i18n-pages";
+import { useLang } from "@/lib/lang";
 
 /** Split layout used by /login: photo + brand on the left, form card on the right. */
-export default function AuthShell({ children, image = "/images/forest-rays.webp" }: { children: React.ReactNode; image?: string }) {
+export default function AuthShell({ children, image = "/images/forest-rays.webp", lang = "vi" }: { children: React.ReactNode; image?: string; lang?: Lang }) {
+  const t = tp(lang);
   return (
     <main className="grid min-h-screen bg-page lg:grid-cols-[1fr_560px]">
       <div className="relative hidden lg:block">
         <Image src={image} alt="" fill priority sizes="50vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-espDeep/90 via-espDeep/30 to-espDeep/40" />
         <Link href="/" className="absolute left-12 top-10 flex flex-col">
-          <span className="text-[22px] font-extrabold tracking-[0.08em] text-white">NGUYỄN HỒNG TUẤN</span>
+          <span className="text-[22px] font-extrabold tracking-[0.08em] text-white">{t.common.brand.toUpperCase()}</span>
           <span className="whitespace-pre text-[9px] font-medium tracking-[0.3em] text-soft">{"ECOPARK  REAL  ESTATE"}</span>
         </Link>
-        <p className="absolute bottom-12 left-12 max-w-[440px] text-[28px] font-bold leading-snug text-white">An cư giữa miền xanh — tìm ngôi nhà phù hợp cùng anh Tuấn.</p>
+        <p className="absolute bottom-12 left-12 max-w-[440px] text-[28px] font-bold leading-snug text-white">{t.auth.tagline}</p>
       </div>
       <div className="flex flex-col justify-center px-6 py-12 sm:px-14">
         <Link href="/" className="mb-10 flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-esp">
           <Icon name="chevL" size={14} />
-          Về trang chủ
+          {t.auth.backHome}
         </Link>
         <div className="w-full max-w-[400px]">{children}</div>
       </div>
@@ -38,20 +42,22 @@ function GoogleMark() {
   );
 }
 
-/** "hoặc" divider + Google / Facebook buttons (the API runs the OAuth flow and returns to /login#token=…). */
-export function SocialButtons({ verb = "Tiếp tục" }: { verb?: string }) {
+/** "hoặc" divider + Google / Facebook buttons (the API runs the OAuth flow and returns to /login#token=…). Rendered inside the client forms. */
+export function SocialButtons({ verb }: { verb?: string }) {
+  const t = tp(useLang()).auth;
+  const v = verb ?? t.continue;
   const social = "flex h-12 w-full items-center justify-center gap-3 rounded border text-[14px] font-semibold transition";
   return (
     <>
       <div className="flex items-center gap-3 text-[12px] text-soft">
-        <span className="h-px flex-1 bg-lineL" /> hoặc <span className="h-px flex-1 bg-lineL" />
+        <span className="h-px flex-1 bg-lineL" /> {t.or} <span className="h-px flex-1 bg-lineL" />
       </div>
       <div className="flex flex-col gap-3">
         <a href={`${API}/auth/oauth/google`} className={`${social} border-line bg-white text-ink hover:bg-cream`}>
-          <GoogleMark /> {verb} với Google
+          <GoogleMark /> {t.withG(v)}
         </a>
         <a href={`${API}/auth/oauth/facebook`} className={`${social} border-[#1877F2] bg-[#1877F2] text-white hover:brightness-110`}>
-          <Icon name="facebook" size={18} /> {verb} với Facebook
+          <Icon name="facebook" size={18} /> {t.withF(v)}
         </a>
       </div>
     </>

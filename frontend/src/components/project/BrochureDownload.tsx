@@ -4,6 +4,8 @@ import { useMe } from "@/lib/auth";
 import { useState, type FormEvent } from "react";
 import { Icon } from "../Icons";
 import { useLead } from "../LeadProvider";
+import { tp } from "@/lib/i18n-pages";
+import { useLang } from "@/lib/lang";
 
 /**
  * "Tải brochure": visitor leaves name + phone (saved as a lead tagged brochure:<slug>), then the PDF downloads.
@@ -11,6 +13,7 @@ import { useLead } from "../LeadProvider";
  */
 export default function BrochureDownload({ slug, name, file }: { slug: string; name: string; file: string }) {
   const { submit } = useLead();
+  const t = tp(useLang());
   const me = useMe(); // signed in → fields pre-filled from the profile
   const [busy, setBusy] = useState(false);
 
@@ -37,15 +40,15 @@ export default function BrochureDownload({ slug, name, file }: { slug: string; n
           <Icon name="doc" size={30} />
         </span>
         <div className="flex flex-col gap-1">
-          <h2 className="text-[26px] font-bold">Tải brochure {name}</h2>
-          <p className="text-[13px] text-white/85">Mặt bằng, loại hình, tiện ích và chính sách bán hàng — nhập tên và số điện thoại để tải ngay (PDF).</p>
+          <h2 className="text-[26px] font-bold">{t.project.brochureTitle(name)}</h2>
+          <p className="text-[13px] text-white/85">{t.project.brochureSub}</p>
         </div>
       </div>
       <form key={me?.id ?? "guest"} onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-        <input name="name" defaultValue={me?.fullName ?? ""} required maxLength={80} placeholder="Họ và tên" aria-label="Họ và tên" className={input} />
-        <input name="phone" defaultValue={me?.phone ?? ""} required type="tel" pattern="[0-9 +\(\)\.\-]{8,20}" maxLength={20} title="8–20 ký tự: số, khoảng trắng, + ( ) . -" placeholder="Số điện thoại / Zalo" aria-label="Số điện thoại / Zalo" className={input} />
+        <input name="name" defaultValue={me?.fullName ?? ""} required maxLength={80} placeholder={t.common.name} aria-label={t.common.name} className={input} />
+        <input name="phone" defaultValue={me?.phone ?? ""} required type="tel" pattern="[0-9 +\(\)\.\-]{8,20}" maxLength={20} title={t.common.phoneTitle} placeholder={t.common.phoneZalo} aria-label={t.common.phoneZalo} className={input} />
         <button disabled={busy} className="btn-dark h-12 justify-center whitespace-nowrap disabled:opacity-60">
-          {busy ? "ĐANG GỬI…" : "TẢI BROCHURE"} <Icon name="arrow" size={14} />
+          {busy ? t.common.sending : t.project.brochure} <Icon name="arrow" size={14} />
         </button>
       </form>
     </section>

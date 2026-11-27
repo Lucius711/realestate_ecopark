@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/L";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMe } from "@/lib/auth";
 import { useLead } from "../LeadProvider";
 import { Icon, type IconName } from "../Icons";
 import { CONTACT } from "@/lib/contact";
 import { dict, type Lang } from "@/lib/i18n";
+import { tp } from "@/lib/i18n-pages";
 
 const PHONE = /^(?=(?:\D*\d){8,15}\D*$)[0-9 +().-]{8,20}$/; // same rule as the API's CreateLeadDto
 
@@ -17,6 +18,7 @@ const PHONE = /^(?=(?:\D*\d){8,15}\D*$)[0-9 +().-]{8,20}$/; // same rule as the 
 export default function GreenFooter({ lang = "vi" }: { lang?: Lang }) {
   const t = dict[lang];
   const g = t.green;
+  const p = tp(lang);
   const { submit } = useLead();
   const me = useMe();
   const [busy, setBusy] = useState(false);
@@ -41,9 +43,9 @@ export default function GreenFooter({ lang = "vi" }: { lang?: Lang }) {
     const f = new FormData(form);
     const name = String(f.get("name") || "").trim();
     const phone = String(f.get("phone") || "").trim();
-    if (!name) return setErr(lang === "vi" ? "Vui lòng nhập họ tên" : "Please enter your name");
-    if (!PHONE.test(phone)) return setErr(lang === "vi" ? "Số điện thoại không hợp lệ" : "Invalid phone number");
-    if (!f.get("consent")) return setErr(lang === "vi" ? "Vui lòng đồng ý để Tuấn liên hệ lại" : "Please allow Tuan to contact you");
+    if (!name) return setErr(p.footer.errName);
+    if (!PHONE.test(phone)) return setErr(p.footer.errPhone);
+    if (!f.get("consent")) return setErr(p.footer.errConsent);
     setErr("");
     setBusy(true);
     const ok = await submit({
@@ -82,7 +84,7 @@ export default function GreenFooter({ lang = "vi" }: { lang?: Lang }) {
                 <span>{t.footer.address}</span>
               </li>
               <li>
-                <span>{lang === "vi" ? "Điện thoại" : "Phone"}</span>
+                <span>{p.footer.phone}</span>
                 <a href={`tel:${CONTACT.phoneTel}`}>{CONTACT.phone}</a>
               </li>
               <li>
@@ -139,7 +141,7 @@ export default function GreenFooter({ lang = "vi" }: { lang?: Lang }) {
       <div className="g-foot">
         <div className="g-wrap">
           <span>
-            <b>Nguyễn Hồng Tuấn</b> · {t.footer.address}
+            <b>{p.common.brand}</b> · {t.footer.address}
           </span>
           <nav aria-label="Footer">
             <Link href="/properties/for-rent">{t.nav.cats[0].title}</Link>
@@ -147,7 +149,7 @@ export default function GreenFooter({ lang = "vi" }: { lang?: Lang }) {
             <Link href="/properties/projects">{t.nav.cats[2].title}</Link>
             <Link href="/about">{t.nav.about.charAt(0) + t.nav.about.slice(1).toLowerCase()}</Link>
           </nav>
-          <span>© {new Date().getFullYear()} Nguyễn Tuấn Ecopark</span>
+          <span>© {new Date().getFullYear()} {p.common.brand} · Ecopark</span>
         </div>
       </div>
     </footer>

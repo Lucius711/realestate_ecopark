@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/L";
 import { notFound } from "next/navigation";
 import Shell from "@/components/Shell";
 import ListingCard from "@/components/ListingCard";
@@ -9,20 +9,17 @@ import BrochureDownload from "@/components/project/BrochureDownload";
 import { Icon } from "@/components/Icons";
 import Empty from "@/components/Empty";
 import { getProject, getProperties, seedProjects } from "@/lib/api";
+import { LANGS, pageLang } from "@/lib/href";
+import { tp } from "@/lib/i18n-pages";
 
+type P = { params: Promise<{ lang: string; slug: string }> };
 export const revalidate = 60;
-export const generateStaticParams = () =>
-  seedProjects.map((p) => ({ slug: p.slug }));
+export const generateStaticParams = () => LANGS.flatMap((lang) => seedProjects.map((p) => ({ lang, slug: p.slug })));
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const t = tp(await pageLang(params));
   const p = await getProject((await params).slug);
-  return p
-    ? { title: `Dự án ${p.name} – ${p.location}`, description: p.summary }
-    : {};
+  return p ? { title: t.meta.project(p.name, p.location), description: p.summary } : {};
 }
 
 const eyebrow = "text-[14px] font-bold tracking-[0.06em] text-esp";
@@ -33,11 +30,9 @@ const h2 =
  * Figma 136:1794 "V2 — Dự án Eco Retreat".
  * Order requested by the client: Thông tin dự án (hero → tổng quan → loại hình → tiện ích) → Bản đồ → Chính sách → Hàng dự án.
  */
-export default async function ProjectPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function ProjectPage({ params }: P) {
+  const lang = await pageLang(params);
+  const t = tp(lang).project;
   const p = await getProject((await params).slug);
   if (!p) notFound();
   const units = (await getProperties("project")).filter(
@@ -45,7 +40,7 @@ export default async function ProjectPage({
   );
 
   return (
-    <Shell>
+    <Shell lang={lang}>
       {/* 1. Thông tin dự án */}
       <header className="relative flex min-h-[514px] items-center overflow-hidden">
         <Image
@@ -59,7 +54,7 @@ export default async function ProjectPage({
         <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-transparent" />
         <div className="gutter relative flex w-full flex-col gap-4 py-16 text-white">
           <p className="text-[12px] font-bold tracking-[0.12em] text-goldL">
-            DỰ ÁN ĐANG MỞ BÁN · {p.location.toUpperCase()}
+            {t.open(p.location.toUpperCase())}
           </p>
           <h1 className="text-[48px] font-extrabold leading-none md:text-[76px]">
             {p.name}
@@ -72,11 +67,11 @@ export default async function ProjectPage({
               href={p.brochure ? "#brochure" : "#contact"}
               className="btn-gold"
             >
-              {p.brochure ? "TẢI BROCHURE" : "NHẬN BẢNG GIÁ"}{" "}
+              {p.brochure ? t.brochure : t.priceList}{" "}
               <Icon name="arrow" size={14} />
             </a>
             <a href="#contact" className="btn-ghost">
-              ĐĂNG KÝ THAM QUAN
+              {t.visit}
             </a>
           </div>
         </div>
@@ -98,7 +93,7 @@ export default async function ProjectPage({
         className="gutter grid items-center gap-10 bg-cream py-20 lg:grid-cols-[1fr_620px]"
       >
         <div className="flex flex-col gap-5">
-          <p className={eyebrow}>TỔNG QUAN</p>
+          <p className={eyebrow}>{t.overview}</p>
           <h2 className={`${h2} max-w-[360px]`}>{p.tagline || p.name}</h2>
           <p className="whitespace-pre-line text-[14px] leading-[1.85] text-muted">
             {p.overview}
@@ -110,7 +105,7 @@ export default async function ProjectPage({
         <div className="relative aspect-[620/440] overflow-hidden rounded">
           <Image
             src={p.overviewImage || p.heroImage}
-            alt={`Phối cảnh ${p.name}`}
+            alt={t.render(p.name)}
             fill
             sizes="(min-width:1024px) 620px, 100vw"
             className="object-cover"
@@ -120,22 +115,22 @@ export default async function ProjectPage({
 
       <section className="gutter flex flex-col items-center gap-10 bg-white py-20">
         <div className="text-center">
-          <p className={eyebrow}>SẢN PHẨM</p>
-          <h2 className={h2}>Loại hình</h2>
+          <p className={eyebrow}>{t.products}</p>
+          <h2 className={h2}>{t.productTypes}</h2>
         </div>
         {!p.productTypes.length && (
           <div className="w-full">
-            <Empty>Chưa có thông tin loại hình.</Empty>
+            <Empty>{t.noTypes}</Empty>
           </div>
         )}
         <ul className="grid w-full gap-6 md:grid-cols-3">
-          {p.productTypes.map((t) => (
+          {p.productTypes.map((pt) => (
             <li
-              key={t.name}
+              key={pt.name}
               className="group relative h-[420px] overflow-hidden rounded"
             >
               <Image
-                src={t.image}
+                src={pt.image}
                 alt=""
                 fill
                 sizes="(min-width:768px) 33vw, 100vw"
@@ -143,13 +138,13 @@ export default async function ProjectPage({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
               <div className="absolute inset-x-7 bottom-7 flex flex-col gap-1.5 text-white">
-                <h3 className="text-[24px] font-extrabold">{t.name}</h3>
-                <p className="text-[13px] text-white/85">{t.description}</p>
+                <h3 className="text-[24px] font-extrabold">{pt.name}</h3>
+                <p className="text-[13px] text-white/85">{pt.description}</p>
                 <a
                   href="#units"
                   className="text-[12px] text-goldL after:absolute after:inset-0"
                 >
-                  Xem bảng giá →
+                  {t.seePrices}
                 </a>
               </div>
             </li>
@@ -159,9 +154,9 @@ export default async function ProjectPage({
 
       <section className="gutter flex flex-col gap-6 bg-cream py-16">
         <h2 className="text-[26px] font-extrabold text-esp">
-          TIỆN ÍCH NỔI BẬT
+          {t.amenities}
         </h2>
-        {!p.amenities.length && <Empty>Chưa có thông tin tiện ích.</Empty>}
+        {!p.amenities.length && <Empty>{t.noAmenities}</Empty>}
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {p.amenities.map((a) => (
             <li
@@ -190,12 +185,13 @@ export default async function ProjectPage({
         className="gutter flex flex-col gap-6 bg-white py-20"
       >
         <div>
-          <p className={eyebrow}>VỊ TRÍ</p>
-          <h2 className={h2}>Bản đồ dự án</h2>
+          <p className={eyebrow}>{t.location}</p>
+          <h2 className={h2}>{t.map}</h2>
         </div>
         <MapEmbed
           query={p.mapQuery}
-          title={`Bản đồ ${p.name}`}
+          title={t.mapTitle(p.name)}
+          lang={lang}
           className="h-[460px]"
         />
       </section>
@@ -207,13 +203,13 @@ export default async function ProjectPage({
       >
         <div>
           <p className="text-[14px] font-bold tracking-[0.06em] text-goldL">
-            CHÍNH SÁCH BÁN HÀNG
+            {t.policy}
           </p>
           <h2 className="text-[34px] font-extrabold uppercase md:text-[44px]">
-            Ưu đãi & thanh toán
+            {t.policyTitle}
           </h2>
         </div>
-        {!p.policies.length && <Empty dark>Chưa có chính sách bán hàng.</Empty>}
+        {!p.policies.length && <Empty dark>{t.noPolicy}</Empty>}
         <ol className="grid gap-5 md:grid-cols-3">
           {p.policies.map((pol, i) => (
             <li
@@ -250,14 +246,14 @@ export default async function ProjectPage({
       <section id="units" className="gutter flex flex-col gap-8 bg-page py-20">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className={eyebrow}>HÀNG DỰ ÁN</p>
-            <h2 className={h2}>Căn đang mở bán</h2>
+            <p className={eyebrow}>{t.units}</p>
+            <h2 className={h2}>{t.unitsTitle}</h2>
           </div>
           <Link
             href="/properties/projects"
             className="text-[13px] font-semibold text-gold"
           >
-            Tất cả hàng dự án →
+            {t.allUnits}
           </Link>
         </div>
         {units.length ? (
@@ -270,7 +266,7 @@ export default async function ProjectPage({
           </ul>
         ) : (
           <p className="rounded border border-dashed border-line bg-white px-6 py-12 text-center text-muted">
-            Đang cập nhật bảng hàng — để lại số điện thoại để nhận sớm nhất.
+            {t.noUnits}
           </p>
         )}
       </section>
@@ -281,15 +277,14 @@ export default async function ProjectPage({
         <section className="gutter flex flex-wrap items-center justify-between gap-6 bg-gold py-12 text-white">
           <div className="flex flex-col gap-1">
             <h2 className="text-[26px] font-bold">
-              Nhận bảng giá & chính sách mới nhất
+              {t.docsTitle}
             </h2>
             <p className="text-[13px] text-white/85">
-              Để lại số điện thoại, anh Tuấn gửi tài liệu dự án qua Zalo trong
-              24 giờ.
+              {t.docsSub}
             </p>
           </div>
           <a href="#contact" className="btn-dark">
-            NHẬN TÀI LIỆU <Icon name="arrow" size={14} />
+            {t.docsCta} <Icon name="arrow" size={14} />
           </a>
         </section>
       )}

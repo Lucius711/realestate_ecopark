@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/L";
 import { dict, type Lang } from "@/lib/i18n";
 import type { PropertyType } from "@/lib/types";
 

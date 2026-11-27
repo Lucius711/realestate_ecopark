@@ -1,12 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/L";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "../Icons";
 import { SocialButtons, inputCls, labelCls } from "./AuthShell";
 import PasswordInput from "./PasswordInput";
 import { authRequest, displayName, homeFor, isAdmin, token, useMe } from "@/lib/auth";
+import { tp } from "@/lib/i18n-pages";
+import { useLang } from "@/lib/lang";
+import { lh } from "@/lib/href";
 
 // Only same-site paths, so ?next= can't bounce people to another domain. null = go to the user's home.
 export const safeNext = (v: string | null) => (v && v.startsWith("/") && !v.startsWith("//") ? v : null);
@@ -14,6 +17,8 @@ export const safeNext = (v: string | null) => (v && v.startsWith("/") && !v.star
 /** /login for everyone: customers land on /account, staff on /admin (unless ?next= says otherwise). */
 export default function LoginForm() {
   const router = useRouter();
+  const lang = useLang();
+  const t = tp(lang).auth;
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const justRegistered = params.get("registered") === "1"; // set by /register
@@ -36,8 +41,8 @@ export default function LoginForm() {
 
   // After Google/Facebook we only learn the role once /auth/me answers.
   useEffect(() => {
-    if (fromOAuth && me) router.replace(next ?? homeFor(me));
-  }, [fromOAuth, me, next, router]);
+    if (fromOAuth && me) router.replace(next ?? lh(lang, homeFor(me)));
+  }, [fromOAuth, me, next, router, lang]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,7 +51,7 @@ export default function LoginForm() {
     setError("");
     try {
       const user = await authRequest("login", { username: String(f.get("username")).trim(), password: String(f.get("password")) });
-      router.replace(next ?? homeFor(user));
+      router.replace(next ?? lh(lang, homeFor(user)));
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
@@ -60,17 +65,17 @@ export default function LoginForm() {
           <Icon name="check" size={26} />
         </div>
         <div>
-          <h1 className="text-[28px] font-extrabold text-esp">Xin chào!</h1>
+          <h1 className="text-[28px] font-extrabold text-esp">{t.hello}</h1>
           <p className="mt-1 text-[14px] text-muted">
-            Bạn đang đăng nhập: <b className="text-esp">{displayName(me)}</b>
+            {t.signedInAs} <b className="text-esp">{displayName(me)}</b>
           </p>
         </div>
         <div className="flex gap-3">
           <Link href={homeFor(me)} className="btn-dark flex-1 justify-center">
-            {isAdmin(me) ? "VÀO TRANG QUẢN TRỊ" : "TÀI KHOẢN CỦA TÔI"}
+            {isAdmin(me) ? t.toAdmin : t.myAccount}
           </Link>
           <button onClick={() => token.set(null)} className="btn flex-1 justify-center border border-esp text-esp hover:bg-cream">
-            ĐĂNG XUẤT
+            {t.logout}
           </button>
         </div>
       </div>
@@ -80,13 +85,13 @@ export default function LoginForm() {
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
-        <h1 className="text-[32px] font-extrabold leading-tight text-esp">Đăng nhập</h1>
-        <p className="text-[14px] text-muted">Lưu căn yêu thích, theo dõi yêu cầu và nhận thông báo căn mới tại Ecopark.</p>
+        <h1 className="text-[32px] font-extrabold leading-tight text-esp">{t.login}</h1>
+        <p className="text-[14px] text-muted">{t.loginSub}</p>
       </div>
 
       {justRegistered && !error && (
         <p role="status" className="rounded border border-verified/30 bg-[#E8F3EC] px-4 py-3 text-[13px] text-verified">
-          ✓ Đăng ký thành công. Vui lòng đăng nhập bằng tài khoản vừa tạo.
+          {t.registered}
         </p>
       )}
 
@@ -98,24 +103,24 @@ export default function LoginForm() {
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <label className={labelCls}>
-          Tên đăng nhập
-          <input name="username" required maxLength={64} defaultValue={params.get("username") ?? ""} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="vd: minhanh" className={inputCls} />
+          {t.username}
+          <input name="username" required maxLength={64} defaultValue={params.get("username") ?? ""} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={t.usernamePh} className={inputCls} />
         </label>
         <label className={labelCls}>
-          Mật khẩu
+          {t.password}
           <PasswordInput name="password" required maxLength={200} autoComplete="current-password" placeholder="••••••••" autoFocus={justRegistered} />
         </label>
         <button disabled={busy} className="btn-dark h-12 justify-center disabled:opacity-60">
-          {busy ? "ĐANG ĐĂNG NHẬP…" : "ĐĂNG NHẬP"}
+          {busy ? t.loggingIn : t.loginBtn}
         </button>
       </form>
 
       <SocialButtons />
 
       <p className="text-center text-[13px] text-muted">
-        Chưa có tài khoản?{" "}
+        {t.noAccount}{" "}
         <Link href={`/register${q}`} className="font-semibold text-gold hover:text-esp">
-          Đăng ký ngay
+          {t.registerNow}
         </Link>
       </p>
     </div>

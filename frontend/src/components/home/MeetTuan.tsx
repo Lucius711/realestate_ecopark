@@ -1,13 +1,14 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/L";
 import { Icon, type IconName } from "../Icons";
-import type { Dict } from "@/lib/i18n";
+import type { Dict, Lang } from "@/lib/i18n";
+import { tp } from "@/lib/i18n-pages";
 
 const ICONS: IconName[] = ["user", "bulb", "chart", "heart"];
 
 /** Figma: "Meet Tuan" – intro copy + 4 commitments + CTA, photo of Tuấn at Ecopark on the right. */
 /** `heading` = the big "GẶP GỠ TUẤN" title used on /about (Figma 59:969); the homepage omits it. */
-export default function MeetTuan({ t, aboutHref = "/about", heading }: { t: Dict["meet"]; aboutHref?: string; heading?: string }) {
+export default function MeetTuan({ t, aboutHref = "/about", heading, lang = "vi" }: { t: Dict["meet"]; aboutHref?: string; heading?: string; lang?: Lang }) {
   return (
     <section className="gutter grid items-center gap-12 bg-white py-16 lg:grid-cols-[minmax(0,700px)_1fr] lg:gap-10 lg:pr-20 lg:pt-[90px]">
       <div className="flex flex-col gap-6">
@@ -29,7 +30,7 @@ export default function MeetTuan({ t, aboutHref = "/about", heading }: { t: Dict
         </div>
       </div>
       <div className="relative aspect-[664/760] w-full max-w-[664px] overflow-hidden rounded lg:-my-[54px] lg:-ml-[109px]">
-        <Image src="/images/tuan-ecopark.webp" alt="Anh Nguyễn Hồng Tuấn tại sảnh Ecopark" fill sizes="(min-width:1024px) 664px, 100vw" className="object-cover object-top" priority={false} />
+        <Image src="/images/tuan-ecopark.webp" alt={tp(lang).common.tuanPhoto} fill sizes="(min-width:1024px) 664px, 100vw" className="object-cover object-top" priority={false} />
       </div>
     </section>
   );

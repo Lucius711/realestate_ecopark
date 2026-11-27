@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import VideoModal from "../VideoModal";
 import { CONTACT } from "@/lib/contact";
 import { dict, type Lang } from "@/lib/i18n";
+import { tp } from "@/lib/i18n-pages";
 import type { Video } from "@/lib/types";
 
 /** Film band (river loop, plays only while visible) + a snap rail of TikTok / YouTube reviews opening the existing popup player. */
@@ -48,10 +49,10 @@ export default function VideoReel({ lang, videos }: { lang: Lang; videos: Video[
             <div className="g-vhead">
               <b>{g.vidCount(videos.length, CONTACT.tiktokHandle)}</b>
               <div className="g-arrows">
-                <button onClick={() => step(-1)} aria-label="Video trước">
+                <button onClick={() => step(-1)} aria-label={tp(lang).video.prev}>
                   ‹
                 </button>
-                <button onClick={() => step(1)} aria-label="Video tiếp">
+                <button onClick={() => step(1)} aria-label={tp(lang).video.next}>
                   ›
                 </button>
               </div>

@@ -1,68 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/L";
 import { useEffect, useRef } from "react";
 import { dict, type Lang } from "@/lib/i18n";
 import { CONTACT } from "@/lib/contact";
+import { tp } from "@/lib/i18n-pages";
 
 const clamp = (v: number, a = 0, b = 1) =>
   v !== v ? a : Math.min(b, Math.max(a, v)); // NaN-safe
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 const ease = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-// Flycam facts. shortcut: figures are the commonly quoted ones — confirm with anh Tuấn before launch.
-const FACTS = {
-  vi: [
-    {
-      n: 500,
-      unit: "ha",
-      label: "Khu đô thị xanh",
-      sub: "Hồ, rừng và công viên bao quanh từng phân khu",
-    },
-    {
-      n: 15,
-      unit: "phút",
-      label: "Đến Hồ Gươm",
-      sub: "Qua cầu Thanh Trì · Vành đai 3",
-    },
-    {
-      word: "Đủ đầy",
-      label: "Ngay trong khu",
-      chips: [
-        "Trường quốc tế",
-        "Đại học BUV",
-        "Sân golf",
-        "Hồ Thiên Nga",
-        "Trung tâm thương mại",
-      ],
-    },
-  ],
-  en: [
-    {
-      n: 500,
-      unit: "ha",
-      label: "Green township",
-      sub: "Lakes, forest and parks around every district",
-    },
-    {
-      n: 15,
-      unit: "min",
-      label: "To Hoan Kiem Lake",
-      sub: "Via Thanh Tri bridge · Ring Road 3",
-    },
-    {
-      word: "All here",
-      label: "Inside the township",
-      chips: [
-        "International schools",
-        "BUV university",
-        "Golf course",
-        "Swan Lake",
-        "Shopping mall",
-      ],
-    },
-  ],
-} as const;
+// Flycam facts live in i18n-pages (story.facts). shortcut: figures are the commonly quoted ones — confirm with anh Tuấn before launch.
 export type District = {
   name: string;
   count: number;
@@ -83,6 +32,7 @@ export type District = {
  */
 export default function StoryHero({ lang }: { lang: Lang }) {
   const g = dict[lang].green;
+  const st = tp(lang).story;
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -274,7 +224,7 @@ export default function StoryHero({ lang }: { lang: Lang }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/towers-cutout.webp"
-            alt="Toà tháp Ecopark bên hồ, hoa giấy nở rực"
+            alt={st.towersAlt}
             fetchPriority="high"
           />
         </div>
@@ -313,18 +263,13 @@ export default function StoryHero({ lang }: { lang: Lang }) {
           <p>{g.visionSub}</p>
         </div>
 
-        <div
-          className="g-sfacts"
-          aria-label={
-            lang === "vi" ? "Ecopark trong 3 con số" : "Ecopark at a glance"
-          }
-        >
+        <div className="g-sfacts" aria-label={st.factsAria}>
           <div className="g-sfhead">
             <span className="g-sfidx">
-              <b>01</b> / 0{FACTS[lang].length}
+              <b>01</b> / 0{st.facts.length}
             </span>
             <span className="g-sfbar">
-              {FACTS[lang].map((_, i) => (
+              {st.facts.map((_, i) => (
                 <span key={i}>
                   <i />
                 </span>
@@ -332,7 +277,7 @@ export default function StoryHero({ lang }: { lang: Lang }) {
             </span>
           </div>
           <div className="g-sfslot">
-            {FACTS[lang].map((f, i) => (
+            {st.facts.map((f, i) => (
               <div className="g-sfact" key={i}>
                 <div className={"n" in f ? "big" : "big word"}>
                   {"n" in f ? (
@@ -359,26 +304,17 @@ export default function StoryHero({ lang }: { lang: Lang }) {
         </div>
 
         <div className="g-close">
-          <span className="g-chip">
-            {lang === "vi" ? "Bắt đầu từ đây" : "Start here"}
-          </span>
+          <span className="g-chip">{st.closeChip}</span>
           <h2>
-            {lang === "vi" ? (
-              <>
-                Chọn căn ở Ecopark — <br />
-                để <em>Tuấn</em> dẫn bạn đi.
-              </>
-            ) : (
-              <>
-                Choosing a home in Ecopark? <br />
-                Let <em>Tuan</em> show you around.
-              </>
-            )}
+            {st.closeA}
+            <br />
+            {st.closeB}
+            <em>{st.closeName}</em>
+            {st.closeC}
           </h2>
           <div className="row">
             <Link className="g-btn lime" href="/can-ho">
-              {lang === "vi" ? "Xem căn đang có" : "See available homes"}{" "}
-              <i>›</i>
+              {st.seeHomes} <i>›</i>
             </Link>
             <a
               className="g-btn line"
@@ -386,7 +322,7 @@ export default function StoryHero({ lang }: { lang: Lang }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {lang === "vi" ? "Nhắn Zalo cho Tuấn" : "Message Tuan on Zalo"}
+              {st.zalo}
             </a>
           </div>
         </div>
@@ -397,7 +333,9 @@ export default function StoryHero({ lang }: { lang: Lang }) {
           <span className="c tr" />
           <span className="c bl" />
           <span className="c br" />
-          <span className="coord">20°57′28″N · 105°56′13″E · Văn Giang</span>
+          <span className="coord">
+            20°57′28″N · 105°56′13″E · {tp(lang).intro.tr.split(" · ")[0]}
+          </span>
           <span className="scan" />
         </div>
 

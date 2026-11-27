@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/L";
 import GreenNav from "../green/GreenNav";
 import GreenFooter from "../green/GreenFooter";
 import StoryHero from "../green/StoryHero";
@@ -13,6 +13,7 @@ import { AuthProvider } from "@/lib/auth";
 import { getLatestProject, getProject, getProperties, getTestimonials, getVideos, TYPE_SLUG } from "@/lib/api";
 import { CONTACT } from "@/lib/contact";
 import { dict, type Lang } from "@/lib/i18n";
+import { tp } from "@/lib/i18n-pages";
 import type { PropertyType } from "@/lib/types";
 
 const TYPES: PropertyType[] = ["rent", "resale", "project"];
@@ -24,6 +25,7 @@ const TYPES: PropertyType[] = ["rent", "resale", "project"];
 export default async function HomePage({ lang }: { lang: Lang }) {
   const t = dict[lang];
   const g = t.green;
+  const tx = tp(lang);
   const [props, videos, testimonials, latest] = await Promise.all([getProperties(), getVideos(), getTestimonials(), getLatestProject()]);
   const project = latest ? await getProject(latest.slug) : null;
 
@@ -40,7 +42,8 @@ export default async function HomePage({ lang }: { lang: Lang }) {
     byDistrict.set(p.district, m);
   });
   // "from" prices per district for the hotspot cards: cheapest rent (triệu/tháng) and cheapest purchase (tỷ / triệu)
-  const vnd = (m: number) => (m >= 1000 ? `${(m / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} tỷ` : `${m.toLocaleString("vi-VN")} tr`);
+  const loc = tx.common.dateLocale;
+  const vnd = (m: number) => (m >= 1000 ? `${(m / 1000).toLocaleString(loc, { maximumFractionDigits: 1 })} ${tx.home.billion}` : `${m.toLocaleString(loc)} ${tx.home.million}`);
   const districts = [...byDistrict]
     .map(([name, m]) => {
       const inD = sorted.filter((p) => p.district === name);
@@ -51,7 +54,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         count: m.rent + m.resale + m.project,
         slug: TYPE_SLUG[TYPES.reduce((a, b) => (m[b] > m[a] ? b : a))],
         img: inD[0]?.images[0] ?? null,
-        rentFrom: rent.length ? `${vnd(Math.min(...rent))}/tháng` : null,
+        rentFrom: rent.length ? `${vnd(Math.min(...rent))}${tx.home.perMonth}` : null,
         saleFrom: sale.length ? vnd(Math.min(...sale)) : null,
         types: m,
       };
@@ -75,19 +78,15 @@ export default async function HomePage({ lang }: { lang: Lang }) {
           <section className="g-panel" id="gap-tuan">
             <div className="g-wrap">
               <ScrollWords
-                text={
-                  lang === "vi"
-                    ? "Mình là Tuấn — sống và làm việc ở Ecopark hơn 7 năm. Mỗi căn mình giới thiệu, mình đều đã tận mắt đến xem."
-                    : "I'm Tuan — I have lived and worked in Ecopark for over 7 years. Every home I show you, I have seen with my own eyes."
-                }
-                accent={lang === "vi" ? ["ecopark", "tận", "mắt"] : ["ecopark", "own", "eyes"]}
+                text={tx.home.manifesto}
+                accent={tx.home.manifestoAccent}
               />
               <div className="g-meet">
                 <div className="g-photo g-rv">
-                  <Image src="/images/tuan-ecopark.webp" alt="Anh Nguyễn Hồng Tuấn tại sảnh Ecopark" fill sizes="(min-width:980px) 45vw, 100vw" />
+                  <Image src="/images/tuan-ecopark.webp" alt={tx.common.tuanPhoto} fill sizes="(min-width:980px) 45vw, 100vw" />
                   <div className="sig">
                     <div>
-                      <b>Nguyễn Hồng Tuấn</b>
+                      <b>{tx.common.brand}</b>
                       <small>{g.role}</small>
                     </div>
                     <Link href="/about" className="g-chip">
@@ -173,7 +172,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
                     </figure>
                   ))}
                   <div className="g-snap g-rv">
-                    <Image src="/images/clients/client-1.webp" alt="Tuấn cùng khách hàng" fill sizes="(min-width:980px) 30vw, 100vw" />
+                    <Image src="/images/clients/client-1.webp" alt={tx.common.tuanClients} fill sizes="(min-width:980px) 30vw, 100vw" />
                     <span>{g.handover}</span>
                   </div>
                 </div>

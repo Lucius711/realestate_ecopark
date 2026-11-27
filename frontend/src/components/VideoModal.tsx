@@ -4,10 +4,14 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { Icon } from "./Icons";
 import type { Video } from "@/lib/types";
+import { tp } from "@/lib/i18n-pages";
+import { useLang } from "@/lib/lang";
 
 /** Figma: "Video Review — Modal phát video". The real player only loads here (lite embed), never on page load. */
 export default function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const lang = useLang();
+  const t = tp(lang);
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -28,7 +32,7 @@ export default function VideoModal({ video, onClose }: { video: Video; onClose: 
 
   return (
     <div role="dialog" aria-modal="true" aria-label={video.title} className="fixed inset-0 z-[70] flex animate-fadeIn items-center justify-center bg-[#06180f]/[.88] p-4" onClick={onClose}>
-      <button ref={closeRef} onClick={onClose} aria-label="Đóng" className="absolute right-6 top-6 text-white hover:text-goldL">
+      <button ref={closeRef} onClick={onClose} aria-label={t.common.close} className="absolute right-6 top-6 text-white hover:text-goldL">
         <Icon name="close" size={28} />
       </button>
       <div className="flex max-h-full flex-col items-center gap-8 md:flex-row" onClick={(e) => e.stopPropagation()}>
@@ -42,7 +46,7 @@ export default function VideoModal({ video, onClose }: { video: Video; onClose: 
                 <span className="flex size-[72px] items-center justify-center rounded-full bg-white/90 text-esp">
                   <Icon name="play" size={28} />
                 </span>
-                <span className="text-[13px] font-semibold">Xem trên {tiktok ? "TikTok" : "YouTube"}</span>
+                <span className="text-[13px] font-semibold">{t.video.watchOn(tiktok ? "TikTok" : "YouTube")}</span>
               </a>
             </>
           )}
@@ -50,10 +54,10 @@ export default function VideoModal({ video, onClose }: { video: Video; onClose: 
         <div className="flex max-w-[420px] flex-col gap-4">
           <h3 className="text-[24px] font-bold leading-[1.35] text-white">{video.title}</h3>
           <p className="text-[13px] text-soft">
-            {tiktok ? "TikTok" : "YouTube"} · {video.views} lượt xem
+            {tiktok ? "TikTok" : "YouTube"} · {video.views} {t.video.views}
           </p>
           <a href={video.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-semibold text-goldL hover:underline">
-            Xem trên {tiktok ? "TikTok" : "YouTube"} ↗
+            {t.video.watchOn(tiktok ? "TikTok" : "YouTube")} ↗
           </a>
         </div>
       </div>

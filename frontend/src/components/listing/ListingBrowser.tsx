@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/L";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import ListingCard from "../ListingCard";
@@ -8,14 +8,10 @@ import AlertButton from "./AlertButton";
 import { Icon } from "../Icons";
 import type { Property } from "@/lib/types";
 import { TYPE_SLUG } from "@/lib/api";
+import { tp } from "@/lib/i18n-pages";
+import { useLang } from "@/lib/lang";
+import { lh } from "@/lib/href";
 
-const TYPE_NAME = { rent: "Cho thuê", resale: "Chuyển nhượng", project: "Hàng dự án" } as const;
-
-const SORTS = {
-  new: "Mới nhất",
-  asc: "Giá thấp → cao",
-  desc: "Giá cao → thấp",
-} as const;
 const PER_PAGE = 9;
 
 /** Figma: listing page "Filter bar" + "Results" + pagination. Filters live in the URL so results are shareable. */
@@ -31,11 +27,15 @@ export default function ListingBrowser({
   typeSlug: string;
 }) {
   const router = useRouter();
+  const lang = useLang();
+  const t = tp(lang).listing;
+  const TYPE_NAME = tp(lang).common.typesShort;
   const sp = useSearchParams();
   const get = (k: string) => sp.get(k) ?? "";
   // typeSlug "all" = /can-ho: every type, with a type filter; otherwise one /properties/[type] page.
   const all = typeSlug === "all";
-  const base = all ? "/can-ho" : `/properties/${typeSlug}`;
+  const path = all ? "/can-ho" : `/properties/${typeSlug}`;
+  const base = lh(lang, path); // for router.replace; <Link> adds the prefix itself
   const pickedType = all ? (get("type") as keyof typeof TYPE_NAME | "") : "";
   const priceSlug = all ? (pickedType ? TYPE_SLUG[pickedType] : "") : typeSlug;
 
@@ -91,48 +91,48 @@ export default function ListingBrowser({
       <div className="gutter sticky top-[72px] z-30 flex flex-wrap items-center justify-between gap-3 border-b border-lineL bg-creamT/95 py-3.5 backdrop-blur">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex h-[44px] items-center gap-1.5 rounded-full bg-esp px-4 text-[14px] font-semibold text-lime">
-            <Icon name="filter" size={14} /> Lọc
+            <Icon name="filter" size={14} /> {t.filter}
           </span>
           {all && (
-            <select aria-label="Loại" className={chip} value={get("type")} onChange={(e) => {
+            <select aria-label={t.type} className={chip} value={get("type")} onChange={(e) => {
               const q = new URLSearchParams(sp.toString());
               if (e.target.value) q.set("type", e.target.value);
               else q.delete("type");
               ["min", "max", "page"].forEach((k) => q.delete(k));
               router.replace(`${base}${q.size ? `?${q}` : ""}`, { scroll: false });
             }}>
-              <option value="">Mọi loại</option>
+              <option value="">{t.anyType}</option>
               {Object.entries(TYPE_NAME).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
               ))}
             </select>
           )}
           <select
-            aria-label="Phân khu"
+            aria-label={t.district}
             className={chip}
             value={get("district")}
             onChange={(e) => set("district", e.target.value)}
           >
-            <option value="">Phân khu</option>
+            <option value="">{t.district}</option>
             {districts.map((d) => (
               <option key={d}>{d}</option>
             ))}
           </select>
           <select
-            aria-label="Phòng ngủ"
+            aria-label={t.beds}
             className={chip}
             value={get("beds")}
             onChange={(e) => set("beds", e.target.value)}
           >
-            <option value="">Phòng ngủ</option>
+            <option value="">{t.beds}</option>
             {[1, 2, 3, 4, 5].map((n) => (
               <option key={n} value={n}>
-                {n}+ PN
+                {t.bedsN(n)}
               </option>
             ))}
           </select>
           {priceSlug && <select
-            aria-label="Khoảng giá"
+            aria-label={t.price}
             className={chip}
             value={`${get("min")}-${get("max")}`}
             onChange={(e) => {
@@ -146,26 +146,18 @@ export default function ListingBrowser({
               router.replace(`${base}?${q}`, { scroll: false });
             }}
           >
-            <option value="-">Khoảng giá</option>
-            {priceSlug === "for-rent" ? (
-              <>
-                <option value="0-10">Dưới 10 triệu</option>
-                <option value="10-20">10 – 20 triệu</option>
-                <option value="20-">Trên 20 triệu</option>
-              </>
-            ) : (
-              <>
-                <option value="0-3000">Dưới 3 tỷ</option>
-                <option value="3000-10000">3 – 10 tỷ</option>
-                <option value="10000-">Trên 10 tỷ</option>
-              </>
-            )}
+            <option value="-">{t.price}</option>
+            {(priceSlug === "for-rent" ? t.rentRanges : t.saleRanges).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
           </select>}
           <label className={`${chip} pr-3.5`}>
             <Icon name="search" size={14} />
             <input
-              aria-label="Từ khóa"
-              placeholder="Từ khóa, mã căn"
+              aria-label={t.keyword}
+              placeholder={t.keywordPh}
               defaultValue={get("q")}
               onKeyDown={(e) =>
                 e.key === "Enter" && set("q", e.currentTarget.value.trim())
@@ -175,16 +167,16 @@ export default function ListingBrowser({
           </label>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-[13px] text-muted">Sắp xếp:</span>
+          <span className="text-[13px] text-muted">{t.sortBy}</span>
           <select
-            aria-label="Sắp xếp"
+            aria-label={t.sort}
             className={chip}
             value={get("sort") || "new"}
             onChange={(e) =>
               set("sort", e.target.value === "new" ? "" : e.target.value)
             }
           >
-            {Object.entries(SORTS).map(([k, v]) => (
+            {Object.entries(t.sorts).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
               </option>
@@ -196,7 +188,7 @@ export default function ListingBrowser({
       <div className="gutter flex flex-col gap-6 bg-page pb-20 pt-8">
         {active.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 text-[13px]">
-            <span className="text-muted">Đang lọc:</span>
+            <span className="text-muted">{t.active}</span>
             {active.map((k) => (
               <button
                 key={k}
@@ -207,16 +199,16 @@ export default function ListingBrowser({
               </button>
             ))}
             <Link
-              href={base}
+              href={path}
               className="text-[12px] font-semibold text-emer"
             >
-              Xóa tất cả
+              {t.clear}
             </Link>
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-[14px] text-muted" aria-live="polite">
-            {filtered.length} căn {label.toLowerCase()}{pickedType ? ` · ${TYPE_NAME[pickedType].toLowerCase()}` : ""}
+            {t.count(filtered.length, label)}{pickedType ? ` · ${TYPE_NAME[pickedType].toLowerCase()}` : ""}
           </p>
           {priceSlug && <AlertButton
             typeSlug={priceSlug}
@@ -239,14 +231,13 @@ export default function ListingBrowser({
           </ul>
         ) : (
           <div className="rounded-3xl bg-white px-6 py-16 text-center text-muted">
-            Không có căn phù hợp với bộ lọc. Thử bỏ bớt điều kiện hoặc gửi nhu
-            cầu cho anh Tuấn bên dưới.
+            {t.none}
           </div>
         )}
         {pages > 1 && (
           <nav
             className="flex justify-center gap-1.5 pt-3"
-            aria-label="Phân trang"
+            aria-label={t.pages}
           >
             {Array.from({ length: pages }, (_, k) => k + 1).map((n) => (
               <button

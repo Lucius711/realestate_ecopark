@@ -2,6 +2,7 @@
 
 import { createContext, createElement, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { API } from "./api";
+import { tp } from "./i18n-pages";
 
 export type Me = { id: number; username: string | null; email: string | null; emailVerified: boolean; role: "admin" | "member"; fullName: string | null; phone: string | null };
 
@@ -35,7 +36,9 @@ export const authHeader = (): Record<string, string> => {
   return t ? { Authorization: `Bearer ${t}` } : {};
 };
 export const isAdmin = (me: Me) => me.role === "admin";
-export const displayName = (me: Me) => me.fullName || me.username || me.email || "Tài khoản";
+// Client-side messages follow the page language (<html lang>); errors written by the API come back as the API wrote them.
+const msgs = () => tp(typeof document !== "undefined" && document.documentElement.lang === "en" ? "en" : "vi").auth;
+export const displayName = (me: Me) => me.fullName || me.username || me.email || msgs().accountFallback;
 /** Where to land after signing in when no ?next= was given. */
 export const homeFor = (me: Me) => (isAdmin(me) ? "/admin" : "/account");
 
@@ -49,16 +52,16 @@ export async function apiFetch<T = unknown>(path: string, init: { method?: strin
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     });
   } catch {
-    throw new Error("Không kết nối được máy chủ");
+    throw new Error(msgs().noServer);
   }
   if (res.status === 401 && token.get()) {
     token.set(null);
-    throw new Error("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+    throw new Error(msgs().expired);
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     const m = data?.message;
-    throw new Error(Array.isArray(m) ? m.join("\n") : typeof m === "string" ? m : `Lỗi ${res.status}`);
+    throw new Error(Array.isArray(m) ? m.join("\n") : typeof m === "string" ? m : msgs().errCode(res.status));
   }
   return data as T;
 }
