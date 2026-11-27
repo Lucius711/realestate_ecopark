@@ -31,7 +31,7 @@ export default async function ListingPage(props: { params: Promise<{ type: strin
     <Shell>
       <header className="g-lhead" data-t={h.t} style={{ marginTop: -74 }}>
         <div className="g-fword" aria-hidden>
-          <span>{h.word}</span>
+          <span data-w={h.word} />
         </div>
         <div className="g-wrap">
           <nav className="crumb" aria-label="Breadcrumb">
@@ -54,7 +54,7 @@ export default async function ListingPage(props: { params: Promise<{ type: strin
           </div>
         </div>
       </header>
-      <Suspense>
+      <Suspense fallback={<div style={{ minHeight: "150vh" }} />}>
         <ListingBrowser items={items} districts={districts} label={label} typeSlug={params.type} />
       </Suspense>
       <RequestCta />

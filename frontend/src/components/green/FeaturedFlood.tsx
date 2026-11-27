@@ -31,7 +31,7 @@ export default function FeaturedFlood({ lang, cards }: { lang: Lang; cards: Reco
   return (
     <section className="g-feat" id="noi-bat" data-t={type}>
       <div className="g-fword" aria-hidden>
-        <span ref={word}>{WORD[lang][type]}</span>
+        <span ref={word} data-w={WORD[lang][type]} />
       </div>
       <div className="g-wrap">
         <div className="g-fhead">

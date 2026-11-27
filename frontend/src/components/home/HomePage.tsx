@@ -6,6 +6,7 @@ import StoryHero from "../green/StoryHero";
 import FeaturedFlood from "../green/FeaturedFlood";
 import VideoReel from "../green/VideoReel";
 import CountUp from "../green/CountUp";
+import ScrollWords from "../green/ScrollWords";
 import ListingCard from "../ListingCard";
 import { LeadProvider } from "../LeadProvider";
 import { AuthProvider } from "@/lib/auth";
@@ -73,6 +74,14 @@ export default async function HomePage({ lang }: { lang: Lang }) {
 
           <section className="g-panel" id="gap-tuan">
             <div className="g-wrap">
+              <ScrollWords
+                text={
+                  lang === "vi"
+                    ? "Mình là Tuấn — sống và làm việc ở Ecopark hơn 7 năm. Mỗi căn mình giới thiệu, mình đều đã tận mắt đến xem."
+                    : "I'm Tuan — I have lived and worked in Ecopark for over 7 years. Every home I show you, I have seen with my own eyes."
+                }
+                accent={lang === "vi" ? ["ecopark", "tận", "mắt"] : ["ecopark", "own", "eyes"]}
+              />
               <div className="g-meet">
                 <div className="g-photo g-rv">
                   <Image src="/images/tuan-ecopark.webp" alt="Anh Nguyễn Hồng Tuấn tại sảnh Ecopark" fill sizes="(min-width:980px) 45vw, 100vw" />

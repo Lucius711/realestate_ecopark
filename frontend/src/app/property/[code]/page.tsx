@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Shell from "@/components/Shell";
-import Gallery from "@/components/detail/Gallery";
+import PdGallery from "@/components/detail/PdGallery";
 import AgentCard from "@/components/detail/AgentCard";
 import ListingCard from "@/components/ListingCard";
 import MapEmbed from "@/components/MapEmbed";
 import { Icon, type IconName } from "@/components/Icons";
-import Empty from "@/components/Empty";
 import FavoriteButton from "@/components/FavoriteButton";
 import {
   getLivingCosts,
@@ -16,7 +15,7 @@ import {
   seedProperties,
   TYPE_SLUG,
 } from "@/lib/api";
-import { areaLabel, feePerM2, pricePerM2, TYPE_LABEL } from "@/lib/format";
+import { areaLabel, feePerM2, pricePerM2 } from "@/lib/format";
 import { videoFromUrl, verifiedLabel } from "@/lib/video";
 
 export const revalidate = 60;
@@ -54,7 +53,10 @@ const TYPE_NAME = {
   project: "Hàng dự án",
 } as const;
 
-/** Figma 153:2366 "V2 — Chi tiết căn". */
+/**
+ * Property detail, green system: full-bleed photo hero (shared-element target of the listing card, see GreenFx),
+ * big key numbers, then the details beside a sticky agent card, then similar homes.
+ */
 export default async function DetailPage({
   params,
 }: {
@@ -87,185 +89,147 @@ export default async function DetailPage({
     ...livingCosts.map((c): [string, string] => [c.label, c.value || "Liên hệ"]),
   ];
 
-  const card =
-    "flex flex-col gap-4 rounded-lg border border-lineL bg-white p-6";
-  const h2 = "text-[18px] font-bold text-esp";
+  const keys: [string, string | number | null | undefined, string][] = [
+    ["Diện tích", p.areaM2, p.landArea ? "m² đất" : "m²"],
+    ["Phòng ngủ", p.bedrooms, "phòng"],
+    ["Phòng tắm", p.bathrooms, "phòng"],
+    ["Tầng", p.floorLabel?.replace(/^tầng\s*/i, ""), ""],
+  ];
+  const TAG = { rent: "rent", resale: "resale", project: "project" } as const;
   return (
     <Shell>
-      <div className="gutter flex flex-col gap-4 bg-white pb-4 pt-7">
-        <nav className="text-[12px] text-muted" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-esp">
-            Trang chủ
-          </Link>
-          {"  ›  "}
-          <Link href={`/properties/${typeSlug}`} className="hover:text-esp">
-            {TYPE_NAME[p.type]}
-          </Link>
-          {"  ›  "}
-          {p.title}
-        </nav>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <div className="flex gap-1.5 text-[10px] font-bold tracking-[0.08em] text-white">
-              <span className="rounded-[3px] bg-gold px-2 py-1">
-                {TYPE_LABEL[p.type]}
-              </span>
-              {p.status === "deposit" && <span className="rounded-[3px] bg-[#C98A1B] px-2 py-1">ĐÃ CỌC</span>}
-              {p.status === "sold" && <span className="rounded-[3px] bg-esp px-2 py-1">ĐÃ GIAO DỊCH</span>}
-              {p.verifiedAt && (
-                <span title="Anh Tuấn đã trực tiếp kiểm tra căn này" className="rounded-[3px] bg-verified px-2 py-1">
-                  ✓ {verifiedLabel(p.verifiedAt).toUpperCase()}
-                </span>
-              )}
-              {p.legal && (
-                <span className="rounded-[3px] bg-esp px-2 py-1">
-                  {p.legal.toUpperCase()}
-                </span>
-              )}
-            </div>
-            <h1 className="text-[26px] font-bold text-esp md:text-[34px]">
-              {p.title}
-            </h1>
-            <p className="flex items-center gap-1.5 text-[13px] text-muted">
-              <Icon name="pin" size={14} /> Phân khu {p.district}, Ecopark, Văn
-              Giang, Hưng Yên
-            </p>
+      <section className="pd-hero">
+        <PdGallery code={p.code} images={p.images} title={p.title} video={videoFromUrl(p.videoUrl, `Video review ${p.title}`, p.images[0])} />
+        <div className="pd-shade" aria-hidden />
+        <div className="g-wrap pd-head">
+          <nav className="crumb" aria-label="Breadcrumb">
+            <Link href="/">Trang chủ</Link> › <Link href={`/properties/${typeSlug}`}>{TYPE_NAME[p.type]}</Link> › {p.code}
+          </nav>
+          <div className="g-tags">
+            <span className={`g-tag ${TAG[p.type]}`}>{TYPE_NAME[p.type]}</span>
+            {p.status === "deposit" && <span className="g-tag dep">Đã cọc</span>}
+            {p.status === "sold" && <span className="g-tag sold">Đã giao dịch</span>}
+            {p.verifiedAt && <span className="g-tag" title="Anh Tuấn đã trực tiếp kiểm tra căn này">✓ {verifiedLabel(p.verifiedAt)}</span>}
+            {p.legal && <span className="g-tag">{p.legal}</span>}
           </div>
-          <div className="flex gap-2 text-[13px] font-medium text-esp">
-            <FavoriteButton code={p.code} withLabel className="flex items-center gap-1.5 rounded border border-esp px-4 py-2.5 hover:bg-cream aria-pressed:border-price aria-pressed:text-price" />
-            <a
-              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`https://nguyentuanecopark.vn/property/${p.code}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded border border-esp px-4 py-2.5 hover:bg-cream"
-            >
-              <Icon name="share" size={15} /> Chia sẻ
-            </a>
+          <h1>{p.title}</h1>
+          <p className="where">
+            <Icon name="pin" size={15} /> {p.district}
+            {p.building ? ` · ${p.building.name}` : ""} · Ecopark, Văn Giang, Hưng Yên
+          </p>
+          <div className="pd-price">
+            <div>
+              <small>{p.type === "rent" ? "Giá thuê" : "Giá bán"}</small>
+              <b>{p.priceLabel}</b>
+            </div>
+            <div>
+              <small>Đơn giá</small>
+              <span>{pricePerM2(p)}</span>
+            </div>
+            <div className="act">
+              <FavoriteButton code={p.code} withLabel className="pd-ghost" />
+              <a
+                className="pd-ghost"
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`https://nguyentuanecopark.vn/property/${p.code}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="share" size={15} /> Chia sẻ
+              </a>
+            </div>
           </div>
         </div>
-        <div className="pt-2">
-          <Gallery
-            images={p.images}
-            title={p.title}
-            video={videoFromUrl(p.videoUrl, `Video review ${p.title}`, p.images[0])}
-          />
+      </section>
+
+      <div className="pd-body">
+        <div className="g-wrap pd-grid">
+          <div className="pd-main">
+            <section className="pd-keys g-rv" aria-label="Thông số chính">
+              {keys
+                .filter(([, v]) => v != null && v !== "")
+                .map(([label, v, unit]) => (
+                  <div key={label}>
+                    <b>
+                      {v}
+                      {unit && <small>{unit}</small>}
+                    </b>
+                    <span>{label}</span>
+                  </div>
+                ))}
+            </section>
+
+            <section className="pd-sec g-rv">
+              <h2>Về căn này</h2>
+              <p className="pd-desc">{p.description}</p>
+            </section>
+
+            <section className="pd-sec g-rv">
+              <h2>Thông tin chi tiết</h2>
+              <dl className="pd-facts">
+                {facts
+                  .filter(([, label, v]) => v && !["Diện tích", "Phòng ngủ", "Phòng tắm", "Tầng"].includes(label)) // those four are the big numbers above
+                  .map(([icon, label, v]) => (
+                    <div key={label}>
+                      <Icon name={icon} size={18} />
+                      <dt>{label}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </section>
+
+            <section className="pd-sec g-rv">
+              <h2>Chi phí hàng tháng</h2>
+              <dl className="pd-costs">
+                {costs.map(([label, v]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="pd-note">Chi phí tham khảo, thực tế theo BQL và nhà cung cấp tại thời điểm thuê/mua.</p>
+            </section>
+
+            <section className="pd-sec g-rv">
+              <h2>Tiện ích quanh căn</h2>
+              <ul className="pd-amen">
+                {AMENITIES.map((a) => (
+                  <li key={a}>
+                    <Icon name="check" size={12} /> {a}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="pd-sec g-rv">
+              <h2>Vị trí</h2>
+              <MapEmbed query={`${p.district} Ecopark Văn Giang Hưng Yên`} title={`Bản đồ phân khu ${p.district}`} className="h-[340px] !rounded-[20px] !border-0" />
+            </section>
+          </div>
+          <AgentCard propertyCode={p.code} status={p.status} similarHref="#similar" />
         </div>
       </div>
 
-      <div className="gutter grid gap-6 bg-page py-8 lg:grid-cols-[1fr_380px] lg:gap-10">
-        <div className="flex flex-col gap-6">
-          <section className={`${card} !flex-row flex-wrap gap-x-10`}>
-            <div>
-              <p className="text-[11px] text-muted">
-                {p.type === "rent" ? "Giá thuê" : "Giá bán"}
-              </p>
-              <p className="text-[24px] font-bold text-price">{p.priceLabel}</p>
+      {similar.length > 0 && (
+        <section id="similar" className="pd-similar">
+          <div className="g-wrap">
+            <div className="pd-simhead">
+              <h2 className="g-h2">Căn tương tự</h2>
+              <Link href={`/properties/${typeSlug}`} className="g-btn line">
+                Xem tất cả <i>›</i>
+              </Link>
             </div>
-            <div>
-              <p className="text-[11px] text-muted">Đơn giá</p>
-              <p className="text-[24px] font-semibold text-esp">
-                {pricePerM2(p)}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] text-muted">Phí quản lý</p>
-              <p className="text-[24px] font-semibold text-esp">{feePerM2(fee)}</p>
-            </div>
-          </section>
-
-          <section className={card}>
-            <h2 className={h2}>Đặc điểm căn hộ</h2>
-            <dl className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
-              {facts
-                .filter(([, , v]) => v)
-                .map(([icon, label, v]) => (
-                  <div
-                    key={label}
-                    className="flex items-center gap-3 rounded bg-creamT px-3.5 py-3"
-                  >
-                    <Icon
-                      name={icon}
-                      size={18}
-                      className="shrink-0 text-gold"
-                    />
-                    <div>
-                      <dt className="text-[10px] text-muted">{label}</dt>
-                      <dd className="text-[13px] font-semibold text-ink">
-                        {v}
-                      </dd>
-                    </div>
-                  </div>
-                ))}
-            </dl>
-          </section>
-
-          <section className={card}>
-            <h2 className={h2}>Chi phí hàng tháng</h2>
-            <dl className="grid gap-2.5 sm:grid-cols-2">
-              {costs.map(([label, v]) => (
-                <div key={label} className="flex items-center justify-between gap-3 rounded bg-creamT px-3.5 py-3">
-                  <dt className="text-[13px] text-muted">{label}</dt>
-                  <dd className="text-right text-[13px] font-semibold text-ink">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="text-[12px] text-muted">Chi phí tham khảo, thực tế theo BQL và nhà cung cấp tại thời điểm thuê/mua.</p>
-          </section>
-
-          <section className={card}>
-            <h2 className={h2}>Mô tả</h2>
-            <p className="whitespace-pre-line text-[14px] leading-[1.85] text-muted">
-              {p.description}
-            </p>
-          </section>
-
-          <section className={card}>
-            <h2 className={h2}>Tiện ích</h2>
-            <ul className="flex flex-wrap gap-2">
-              {AMENITIES.map((a) => (
-                <li
-                  key={a}
-                  className="flex items-center gap-1.5 rounded-full border border-lineL bg-creamT px-3.5 py-1.5 text-[12px] text-ink"
-                >
-                  <Icon name="check" size={12} className="text-gold" /> {a}
+            <ul className="pd-simgrid">
+              {similar.map((s) => (
+                <li key={s.code}>
+                  <ListingCard p={s} />
                 </li>
               ))}
             </ul>
-          </section>
-
-          <section className={card}>
-            <h2 className={h2}>Vị trí</h2>
-            <MapEmbed
-              query={`${p.district} Ecopark Văn Giang Hưng Yên`}
-              title={`Bản đồ phân khu ${p.district}`}
-              className="h-[320px]"
-            />
-          </section>
-        </div>
-        <AgentCard propertyCode={p.code} status={p.status} similarHref="#similar" />
-      </div>
-
-      {
-        <section id="similar" className="gutter flex scroll-mt-28 flex-col gap-6 bg-page pb-16 pt-8">
-          <div className="flex items-end justify-between">
-            <h2 className="text-[28px] font-bold text-esp">Căn tương tự</h2>
-            <Link
-              href={`/properties/${typeSlug}`}
-              className="text-[13px] font-semibold text-gold"
-            >
-              Xem tất cả →
-            </Link>
           </div>
-          {!similar.length && <Empty>Không có căn tương tự.</Empty>}
-          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {similar.map((s) => (
-              <li key={s.code} className="flex">
-                <ListingCard p={s} />
-              </li>
-            ))}
-          </ul>
         </section>
-      }
+      )}
     </Shell>
   );
 }

@@ -87,6 +87,30 @@ export default function GreenFx() {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname.startsWith("/admin")) return;
       if (url.pathname === location.pathname) return; // same page: hashes / query changes scroll normally
+      // card → detail: the card photo grows into the detail hero (View Transitions API; other browsers get the veil)
+      const pic = a.closest(".g-card")?.querySelector<HTMLElement>(".media img");
+      const code = url.pathname.match(/^\/property\/([^/]+)$/)?.[1];
+      if (pic && code && "startViewTransition" in document) {
+        e.preventDefault();
+        pic.style.viewTransitionName = "g-hero";
+        (document as Document & { startViewTransition: (cb: () => Promise<void>) => unknown }).startViewTransition(
+          () =>
+            new Promise<void>((done) => {
+              router.push(url.pathname + url.search);
+              const t0 = performance.now();
+              const wait = () => {
+                const img = document.querySelector<HTMLImageElement>(`[data-vt="${CSS.escape(decodeURIComponent(code))}"] img`);
+                if ((img && (img.complete || performance.now() - t0 > 900)) || performance.now() - t0 > 2500) {
+                  pic.style.viewTransitionName = "";
+                  return done();
+                }
+                setTimeout(wait, 16); // not rAF: rendering is paused while the transition waits for the new page
+              };
+              wait();
+            }),
+        );
+        return;
+      }
       const v = veil.current;
       if (!v) return;
       e.preventDefault();
@@ -105,8 +129,9 @@ export default function GreenFx() {
         }
       }, 6000);
     };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    // capture phase: runs before next/link's own handler, which would otherwise navigate first (and mark the event handled)
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, [router]);
 
   return (

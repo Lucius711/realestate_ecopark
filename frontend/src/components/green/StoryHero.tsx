@@ -104,9 +104,11 @@ export default function StoryHero({ lang }: { lang: Lang }) {
     park.poster = portrait
       ? "/video/ecopark-film-portrait.jpg"
       : "/video/ecopark-film.jpg";
-    park.src = portrait
+    // the film is only fetched once the visitor starts scrolling the story (keeps it off the first load)
+    const filmSrc = portrait
       ? "/video/ecopark-film-portrait.mp4"
       : "/video/ecopark-film.mp4";
+    let filmSet = false;
     const words = [...vision.querySelectorAll("h2 span")] as HTMLElement[];
     const vfade = [...vision.querySelectorAll(".g-chip, p")] as HTMLElement[];
     const fItems = [...story.querySelectorAll<HTMLElement>(".g-sfact")];
@@ -183,6 +185,10 @@ export default function StoryHero({ lang }: { lang: Lang }) {
         const fi = seg(sp, 0.08, 0.22);
         film.style.opacity = String(fi);
         vis(film, fi);
+        if (!filmSet && sp > 0.01) {
+          filmSet = true;
+          park.src = filmSrc;
+        }
         if (fi > 0 && park.paused && !RM) park.play().catch(() => {});
         if (fi === 0 && !park.paused) park.pause();
         const hc = 1 - seg(sp, 0, 0.07);
@@ -259,14 +265,7 @@ export default function StoryHero({ lang }: { lang: Lang }) {
           <div className="g-cloud" />
         </div>
         <div className="g-film">
-          <video
-            poster="/video/ecopark-film.jpg"
-            muted
-            loop
-            playsInline
-            preload="auto"
-            aria-hidden
-          />
+          <video muted loop playsInline preload="none" aria-hidden />
         </div>
         <div className="g-big" aria-hidden>
           <span>ECOPARK</span>

@@ -17,7 +17,7 @@ export default async function AllListingsPage() {
     <Shell>
       <header className="g-lhead" data-t="all" style={{ marginTop: -74 }}>
         <div className="g-fword" aria-hidden>
-          <span>ECOPARK</span>
+          <span data-w="ECOPARK" />
         </div>
         <div className="g-wrap">
           <nav className="crumb" aria-label="Breadcrumb">
@@ -34,7 +34,7 @@ export default async function AllListingsPage() {
           </div>
         </div>
       </header>
-      <Suspense>
+      <Suspense fallback={<div style={{ minHeight: "150vh" }} />}>
         <ListingBrowser items={items} districts={districts} label="Bất động sản" typeSlug="all" />
       </Suspense>
       <RequestCta />

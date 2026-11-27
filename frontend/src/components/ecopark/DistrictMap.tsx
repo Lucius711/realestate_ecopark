@@ -46,7 +46,7 @@ export default function DistrictMap() {
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-white/60">Di chuột hoặc bấm vào từng phân khu trên bản đồ</p>
+        <p className="text-[11px] text-white/80">Di chuột hoặc bấm vào từng phân khu trên bản đồ</p>
         <Link href={`/properties/for-rent?district=${encodeURIComponent(d.name)}`} className="btn-gold self-start">
           XEM CĂN TẠI {d.name.toUpperCase()}
         </Link>
@@ -83,7 +83,7 @@ export default function DistrictMap() {
             <Icon name="search" size={13} /> Phóng to
           </button>
         </div>
-        <figcaption className="text-right text-[11px] text-white/60">Nguồn ảnh: {IMG.credit}</figcaption>
+        <figcaption className="text-right text-[11px] text-white/80">Nguồn ảnh: {IMG.credit}</figcaption>
       </figure>
 
       {zoom && (

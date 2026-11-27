@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 
 const KEY = "g-intro-seen";
 // Real Ecopark photos; the last one matches the hero, so the expanding frame lands on the same scene.
-const REEL = ["/images/aerial-park.webp", "/images/flower-bridge.webp", "/images/evening-street.webp", "/images/forest-rays.webp", "/images/sunset-road.webp", "/images/morning-jog.webp", "/images/towers-bougainvillea.webp"];
+// Reel frames are small copies (public/images/intro, ~20–50 KB); only the landing image is full size since it fills the screen.
+const REEL = ["/images/intro/aerial-park.webp", "/images/intro/flower-bridge.webp", "/images/intro/evening-street.webp", "/images/intro/forest-rays.webp", "/images/intro/sunset-road.webp", "/images/intro/morning-jog.webp", "/images/towers-bougainvillea.webp"];
+const DAYS = 7; // a returning visitor skips the intro for a week
 const LEFT = "Nguyễn Hồng";
 const RIGHT = "Tuấn";
 
@@ -14,7 +16,7 @@ const RIGHT = "Tuấn";
  * 2. the reel keeps cycling until fonts and first-screen images are ready (a hairline under the frame fills meanwhile);
  * 3. the reel slows and lands on the hero scene, the name parts slide away and the frame expands to full screen,
  *    then the panel fades so the hero entrance (ECOPARK word, card, nav) plays on top of the same picture.
- * Skipped on repeat visits in the same tab session and for reduced motion (inline script before first paint).
+ * Home page only. Skipped for a week after it has played, and for reduced motion (inline script before first paint).
  * Fail-safe: if JS never runs, CSS fades the panel after 8 s and the inline script unlocks scrolling.
  */
 export default function IntroLoader() {
@@ -29,7 +31,7 @@ export default function IntroLoader() {
     };
     if (!el || html.classList.contains("g-intro-skip")) return end();
     try {
-      sessionStorage.setItem(KEY, "1");
+      localStorage.setItem(KEY, String(Date.now()));
     } catch {}
 
     const frame = el.querySelector(".g-ld-frame") as HTMLElement;
@@ -41,10 +43,10 @@ export default function IntroLoader() {
 
     let ready = false;
     const pageImgs = [...document.images].filter((i) => !frame.contains(i) && i.getBoundingClientRect().top < window.innerHeight && !i.complete);
-    Promise.all([document.fonts?.ready, ...imgs.map((i) => i.decode().catch(() => {})), ...pageImgs.map((i) => new Promise((r) => ((i.onload = i.onerror = r), setTimeout(r, 4000))))]).then(() => (ready = true));
+    Promise.all([document.fonts?.ready, ...imgs.map((i) => i.decode().catch(() => {})), ...pageImgs.map((i) => new Promise((r) => ((i.onload = i.onerror = r), setTimeout(r, 2000))))]).then(() => (ready = true));
 
     // reel: fast flicker, slowing down on the way out; always ends on the last (hero) image
-    const t0 = performance.now(), MIN = 1900, MAX = 5000;
+    const t0 = performance.now(), MIN = 1000, MAX = 2400;
     let i = 0, timer = 0, finishing = false;
     const show = (k: number) => imgs.forEach((im, j) => im.classList.toggle("on", j === k));
     const step = () => {
@@ -56,24 +58,24 @@ export default function IntroLoader() {
         if (i < imgs.length - 1) {
           i = imgs.length - 2 + (i === imgs.length - 2 ? 1 : 0);
           show(i);
-          timer = window.setTimeout(step, i === imgs.length - 1 ? 520 : 300);
+          timer = window.setTimeout(step, i === imgs.length - 1 ? 380 : 220);
           return;
         }
         return void expand();
       }
       i = (i + 1) % (imgs.length - 1); // the hero image is kept for the landing
       show(i);
-      timer = window.setTimeout(step, 150);
+      timer = window.setTimeout(step, 120);
     };
     show(0);
-    timer = window.setTimeout(step, 420);
+    timer = window.setTimeout(step, 300);
 
     const expand = () => {
       line.parentElement!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
       meta.forEach((m) => m.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 400, fill: "forwards" }));
       const ease = "cubic-bezier(.76,0,.24,1)";
-      left.animate([{ transform: "none" }, { transform: "translateX(-60vw)" }], { duration: 1100, easing: ease, fill: "forwards" });
-      right.animate([{ transform: "none" }, { transform: "translateX(60vw)" }], { duration: 1100, easing: ease, fill: "forwards" });
+      left.animate([{ transform: "none" }, { transform: "translateX(-60vw)" }], { duration: 850, easing: ease, fill: "forwards" });
+      right.animate([{ transform: "none" }, { transform: "translateX(60vw)" }], { duration: 850, easing: ease, fill: "forwards" });
       // grow the frame from its box to the whole viewport (clip-path on a full-screen layer, so the photo never rescales oddly)
       const r = frame.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
       const from = `inset(${r.top}px ${W - r.right}px ${H - r.bottom}px ${r.left}px round 18px)`;
@@ -81,10 +83,10 @@ export default function IntroLoader() {
       hold.style.cssText = `width:${r.width}px;height:${r.height}px;flex:none`;
       frame.before(hold);
       frame.classList.add("full");
-      const a = frame.animate([{ clipPath: from }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 1200, easing: ease, fill: "forwards" });
+      const a = frame.animate([{ clipPath: from }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 900, easing: ease, fill: "forwards" });
       a.onfinish = () => {
         html.classList.remove("g-loading"); // hero entrance plays over the same picture
-        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "ease", fill: "forwards" }).onfinish = end;
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: "ease", fill: "forwards" }).onfinish = end;
       };
     };
     return () => clearTimeout(timer);
@@ -99,8 +101,8 @@ export default function IntroLoader() {
 
   return (
     <div ref={root} className="g-loader" role="status" aria-label="Đang tải trang">
-      <span className="g-ld-meta tl">Bất động sản Ecopark</span>
-      <span className="g-ld-meta tr">Văn Giang · Hưng Yên</span>
+      <span className="g-ld-meta tl" data-w="Bất động sản Ecopark" aria-hidden />
+      <span className="g-ld-meta tr" data-w="Văn Giang · Hưng Yên" aria-hidden />
       <div className="g-ld-row">
         <span className="g-ld-l" aria-hidden>
           {letters(LEFT, 0)}
@@ -118,11 +120,11 @@ export default function IntroLoader() {
       <span className="g-ld-line" aria-hidden>
         <i />
       </span>
-      <span className="g-ld-meta bl">An cư giữa miền xanh</span>
-      <span className="g-ld-meta br">© {new Date().getFullYear()}</span>
+      <span className="g-ld-meta bl" data-w="An cư giữa miền xanh" aria-hidden />
+      <span className="g-ld-meta br" data-w={`© ${new Date().getFullYear()}`} aria-hidden />
     </div>
   );
 }
 
 /** Runs before first paint (inline in <body>): marks the page as loading, or skips the intro on repeat visits / reduced motion. */
-export const introScript = `(function(){var h=document.documentElement;try{if(sessionStorage.getItem('${KEY}')||matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('g-intro-skip');return}}catch(e){}h.classList.add('g-loading');setTimeout(function(){h.classList.remove('g-loading')},8000)})();`;
+export const introScript = `(function(){var h=document.documentElement;try{var p=location.pathname,t=+localStorage.getItem('${KEY}')||0;if((p!=='/'&&p!=='/en')||Date.now()-t<${DAYS}*864e5||matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('g-intro-skip');return}}catch(e){}h.classList.add('g-loading');setTimeout(function(){h.classList.remove('g-loading')},6000)})();`;

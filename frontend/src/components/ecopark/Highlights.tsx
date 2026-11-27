@@ -22,7 +22,7 @@ export default function Highlights() {
           <Image key={it.img} src={it.img} alt="" fill sizes="(min-width:1024px) 720px, 100vw" className="animate-fadeIn object-cover" />
         </div>
         <div className="relative -mt-16 ml-0 mr-10 flex max-w-[380px] flex-col gap-2 bg-white p-6 shadow-sm md:mr-0" aria-live="polite">
-          <h3 className="text-[16px] font-bold text-esp">{it.title}</h3>
+          <h2 className="text-[16px] font-bold text-esp">{it.title}</h2>
           <p className="text-[12px] leading-relaxed text-muted">{it.text}</p>
         </div>
       </div>
