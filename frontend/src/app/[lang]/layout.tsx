@@ -8,7 +8,8 @@ import { LangProvider } from "@/lib/lang";
 import { tp } from "@/lib/i18n-pages";
 import "../globals.css";
 
-export const dynamicParams = false; // only /vi (bare paths, via middleware) and /en
+// No `dynamicParams = false` here: it would also apply to /property/[code] and /projects/[slug], turning every listing
+// added after the build into a 404. Unknown languages cannot reach this layout anyway (middleware sends them to /vi/…).
 export const generateStaticParams = () => LANGS.map((lang) => ({ lang }));
 export const viewport: Viewport = { themeColor: "#0F3A26" };
 
