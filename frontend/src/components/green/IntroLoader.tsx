@@ -30,7 +30,12 @@ export default function IntroLoader() {
       html.classList.remove("g-loading");
       if (el) el.style.display = "none";
     };
-    if (!el || html.classList.contains("g-intro-skip")) return end();
+    // Re-check here as well as in the inline script: if React re-renders <html> (e.g. after a hydration error)
+    // the class the script set is lost, and the intro would play again on every reload.
+    if (!el || html.classList.contains("g-intro-skip") || shouldSkip()) {
+      html.classList.add("g-intro-skip");
+      return end();
+    }
     try {
       localStorage.setItem(KEY, String(Date.now()));
     } catch {}
@@ -125,6 +130,16 @@ export default function IntroLoader() {
       <span className="g-ld-meta br" data-w={`© ${new Date().getFullYear()}`} aria-hidden />
     </div>
   );
+}
+
+/** Same rule as introScript: only on the home page, once a week, never with reduced motion. */
+function shouldSkip() {
+  try {
+    const p = location.pathname, t = +(localStorage.getItem(KEY) ?? 0);
+    return (p !== "/" && p !== "/en") || Date.now() - t < DAYS * 864e5 || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
 }
 
 /** Runs before first paint (inline in <body>): marks the page as loading, or skips the intro on repeat visits / reduced motion. */
