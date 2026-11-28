@@ -45,14 +45,14 @@ export function LeadProvider({ children, lang = "vi" }: { children: ReactNode; l
         <div role="dialog" aria-modal="true" aria-labelledby="lead-title" className="fixed inset-0 z-[60] flex animate-fadeIn items-center justify-center bg-black/55 p-4" onClick={() => setState("closed")}>
           <div className="flex w-full max-w-[460px] flex-col items-center gap-3.5 rounded-lg bg-white px-10 py-9 text-center" onClick={(e) => e.stopPropagation()}>
             <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden>
-              <circle cx="28" cy="28" r="27" fill={state === "ok" ? "#0E6B47" : "#B03A2E"} />
+              <circle cx="28" cy="28" r="27" fill={state === "ok" ? "#15803d" : "#B03A2E"} />
               {state === "ok" ? (
                 <path d="m17 29 7 7 15-16" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
               ) : (
                 <path d="M20 20l16 16M36 20 20 36" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
               )}
             </svg>
-            <h2 id="lead-title" className="text-[28px] font-extrabold text-esp">
+            <h2 id="lead-title" className="text-[28px] font-semibold text-esp">
               {state === "ok" ? t.title : tp(lang).lead.error}
             </h2>
             <p className="text-[15px] text-muted">{state === "ok" ? t.body : t.error}</p>

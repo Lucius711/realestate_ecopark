@@ -40,7 +40,7 @@ export default function BrochureDownload({ slug, name, file }: { slug: string; n
           <Icon name="doc" size={30} />
         </span>
         <div className="flex flex-col gap-1">
-          <h2 className="text-[26px] font-bold">{t.project.brochureTitle(name)}</h2>
+          <h2 className="text-[26px] font-semibold">{t.project.brochureTitle(name)}</h2>
           <p className="text-[13px] text-white/85">{t.project.brochureSub}</p>
         </div>
       </div>

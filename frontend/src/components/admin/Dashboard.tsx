@@ -55,7 +55,7 @@ export default function Dashboard({ me }: { me: Me }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-extrabold text-esp">
+          <h1 className="text-[24px] font-semibold text-esp">
             {hour < 11 ? "Chào buổi sáng" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối"}, {displayName(me)}
           </h1>
           <p className="text-[13px] text-muted">Mọi thay đổi hiện trên website sau khoảng 1 phút.</p>
@@ -75,9 +75,9 @@ export default function Dashboard({ me }: { me: Me }) {
         {/* 1. Today's to-do: new requests waiting for a call back */}
         <section className="flex flex-col gap-4 rounded-lg border border-lineL bg-white p-5" aria-labelledby="todo-title">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="todo-title" className="flex items-center gap-2 text-[16px] font-bold text-esp">
+            <h2 id="todo-title" className="flex items-center gap-2 text-[16px] font-semibold text-esp">
               Khách đang chờ gọi lại
-              <span className={`rounded-full px-2 py-0.5 text-[12px] ${fresh.length ? "bg-price text-white" : "bg-page text-muted"}`}>{d ? fresh.length : "…"}</span>
+              <span className={`rounded px-2 py-0.5 text-[12px] ${fresh.length ? "bg-price text-white" : "bg-page text-muted"}`}>{d ? fresh.length : "…"}</span>
             </h2>
             <Link href="/admin/leads" className="text-[12px] font-semibold text-gold hover:text-esp">
               Tất cả yêu cầu →
@@ -90,7 +90,7 @@ export default function Dashboard({ me }: { me: Me }) {
               ))}
             </div>
           ) : !fresh.length ? (
-            <p className="rounded bg-[#E8F3EC] px-4 py-5 text-center text-[13px] text-verified">✓ Đã liên hệ hết khách. Yêu cầu mới từ website sẽ hiện ở đây.</p>
+            <p className="rounded bg-[#f5f5f4] px-4 py-5 text-center text-[13px] text-verified">✓ Đã liên hệ hết khách. Yêu cầu mới từ website sẽ hiện ở đây.</p>
           ) : (
             <ul className="flex flex-col divide-y divide-lineL">
               {fresh.slice(0, 6).map((l) => (
@@ -120,7 +120,7 @@ export default function Dashboard({ me }: { me: Me }) {
         {/* 2. Listings by status — each tile opens the filtered table */}
         <section className="flex flex-col gap-4 rounded-lg border border-lineL bg-white p-5" aria-labelledby="stock-title">
           <div className="flex items-center justify-between">
-            <h2 id="stock-title" className="text-[16px] font-bold text-esp">
+            <h2 id="stock-title" className="text-[16px] font-semibold text-esp">
               Căn của anh
             </h2>
             <Link href="/admin/properties" className="text-[12px] font-semibold text-gold hover:text-esp">
@@ -130,7 +130,7 @@ export default function Dashboard({ me }: { me: Me }) {
           <div className="grid grid-cols-2 gap-3">
             {PROPERTY_STATUS.map((o) => (
               <Link key={o.value} href={`/admin/properties?status=${o.value}`} className={`flex flex-col gap-1 rounded-md border-l-4 bg-page p-4 hover:bg-cream ${TONE[o.tone ?? "gray"].card.split(" ")[0]}`}>
-                <span className="text-[28px] font-extrabold leading-none text-esp">{d ? d.props.filter((p) => p.status === o.value).length : "…"}</span>
+                <span className="text-[28px] font-semibold leading-none text-esp">{d ? d.props.filter((p) => p.status === o.value).length : "…"}</span>
                 <span className="text-[12px] font-semibold text-muted">{o.label}</span>
               </Link>
             ))}
@@ -141,7 +141,7 @@ export default function Dashboard({ me }: { me: Me }) {
 
       {/* 3. Everything else, one click away */}
       <section aria-labelledby="more-title" className="flex flex-col gap-3">
-        <h2 id="more-title" className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">
+        <h2 id="more-title" className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
           Nội dung khác
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -152,7 +152,7 @@ export default function Dashboard({ me }: { me: Me }) {
             { href: "/admin/videos", icon: "play" as const, label: "Video & đánh giá", value: undefined, hint: "TikTok, YouTube, cảm nhận khách" },
           ].map((s) => (
             <Link key={s.href + s.label} href={s.href} className="flex items-center gap-3 rounded-lg border border-lineL bg-white p-4 hover:border-gold">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cream text-gold">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded bg-cream text-gold">
                 <Icon name={s.icon} size={18} />
               </span>
               <span className="flex min-w-0 flex-col">

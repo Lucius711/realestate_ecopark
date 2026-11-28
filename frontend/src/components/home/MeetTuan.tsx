@@ -12,7 +12,7 @@ export default function MeetTuan({ t, aboutHref = "/about", heading, lang = "vi"
   return (
     <section className="gutter grid items-center gap-12 bg-white py-16 lg:grid-cols-[minmax(0,700px)_1fr] lg:gap-10 lg:pr-20 lg:pt-[90px]">
       <div className="flex flex-col gap-6">
-        {heading && <h1 className="whitespace-pre-line text-[52px] font-extrabold leading-[1.1] text-esp md:text-[80px]">{heading}</h1>}
+        {heading && <h1 className="whitespace-pre-line text-[52px] font-semibold leading-[1.1] text-esp md:text-[80px]">{heading}</h1>}
         <h2 className={heading ? "text-[20px] font-medium text-esp" : "text-[32px] font-medium leading-tight text-esp md:text-[45px]"}>{t.title}</h2>
         <p className="max-w-[598px] text-[16px] leading-[1.9] text-muted md:text-[18px]">{t.body}</p>
         <ul className="flex flex-wrap gap-9 pt-1">

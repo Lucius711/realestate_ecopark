@@ -29,7 +29,7 @@ const FILTERS = [
 type FilterKey = (typeof FILTERS)[number]["key"];
 
 const BADGE = {
-  create: "bg-[#E8F3EC] text-verified",
+  create: "bg-[#f5f5f4] text-verified",
   update: "bg-cream text-esp",
   same: "bg-page text-muted",
   error: "bg-price/10 text-price",
@@ -93,7 +93,7 @@ export default function ImportExcel() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-extrabold text-esp">Nhập / xuất Excel</h1>
+          <h1 className="text-[24px] font-semibold text-esp">Nhập / xuất Excel</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => download("/admin/export/template", "mau-nhap-can-ho.xlsx")} className="h-10 rounded border border-line bg-white px-4 text-[12px] font-semibold text-esp hover:bg-cream">
@@ -138,7 +138,7 @@ export default function ImportExcel() {
               </button>
             </div>
           ) : (
-            <p role="status" className="rounded border border-verified/30 bg-[#E8F3EC] px-4 py-3 text-[13px] text-verified">
+            <p role="status" className="rounded border border-verified/30 bg-[#f5f5f4] px-4 py-3 text-[13px] text-verified">
               Đã nhập: {res.summary.create} tin mới (bản nháp), {res.summary.update} tin cập nhật
               {res.buildings.length ? `, ${res.buildings.length} tòa mới` : ""}
               {res.districts.length ? `, ${res.districts.length} phân khu mới` : ""}.{" "}
@@ -166,7 +166,7 @@ export default function ImportExcel() {
 
           <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc dòng">
             {FILTERS.map((f) => (
-              <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key} className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold ${filter === f.key ? "bg-esp text-white" : "border border-line bg-white text-esp hover:bg-cream"}`}>
+              <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key} className={`rounded px-3.5 py-1.5 text-[12px] font-semibold ${filter === f.key ? "bg-esp text-white" : "border border-line bg-white text-esp hover:bg-cream"}`}>
                 {f.label} ({counts[f.key]})
               </button>
             ))}
@@ -222,7 +222,7 @@ export default function ImportExcel() {
                       ))}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-block rounded px-2 py-0.5 text-[11px] font-bold ${BADGE[r.action]}`}>{{ create: "TẠO MỚI", update: "CẬP NHẬT", same: "KHÔNG ĐỔI", error: "LỖI" }[r.action]}</span>
+                      <span className={`inline-block rounded px-2 py-0.5 text-[11px] font-semibold ${BADGE[r.action]}`}>{{ create: "TẠO MỚI", update: "CẬP NHẬT", same: "KHÔNG ĐỔI", error: "LỖI" }[r.action]}</span>
                       {r.errors.map((e) => (
                         <span key={e} className="mt-1 block text-[12px] text-price">
                           {e}

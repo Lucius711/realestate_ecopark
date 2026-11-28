@@ -29,7 +29,7 @@ function Laurel({ label }: { label: string }) {
         )}
         <text x="42" y="22" textAnchor="middle" fontSize="7" fill="currentColor">★</text>
       </svg>
-      <span className="relative whitespace-pre-line text-center text-[8px] font-bold leading-tight text-white">{label}</span>
+      <span className="relative whitespace-pre-line text-center text-[8px] font-semibold leading-tight text-white">{label}</span>
     </li>
   );
 }
@@ -41,16 +41,16 @@ export default async function AboutPage({ params }: P) {
   return (
     <Shell lang={lang}>
       <MeetTuan t={dict[lang].meet} aboutHref="#contact" heading={t.heading} lang={lang} />
-      <section className="gutter flex flex-col items-center gap-12 bg-[#1a4a32] py-20 text-white">
+      <section className="gutter flex flex-col items-center gap-12 bg-[#262626] py-20 text-white">
         <div className="text-center">
-          <p className="text-[20px] font-bold tracking-[0.06em]">{t.why}</p>
-          <h2 className="text-[44px] font-extrabold md:text-[64px]">{t.choose}</h2>
+          <p className="text-[20px] font-semibold tracking-[0.06em]">{t.why}</p>
+          <h2 className="text-[44px] font-semibold md:text-[64px]">{t.choose}</h2>
         </div>
         <dl className="grid w-full grid-cols-2 gap-8 md:grid-cols-5">
           {STATS.map((value, k) => (
             <div key={k} className="flex flex-col items-center gap-2 text-center">
-              <dd className="text-[40px] font-extrabold">{value}</dd>
-              <dt className="whitespace-pre-line text-[10px] font-medium tracking-[0.04em] text-white/75">{t.stats[k]}</dt>
+              <dd className="text-[40px] font-semibold">{value}</dd>
+              <dt className="whitespace-pre-line text-[12px] font-medium tracking-[0.04em] text-white/75">{t.stats[k]}</dt>
             </div>
           ))}
         </dl>

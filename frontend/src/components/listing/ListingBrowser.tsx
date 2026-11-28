@@ -85,12 +85,13 @@ export default function ListingBrowser({
   );
 
   const chip =
-    "flex h-[44px] items-center gap-1.5 rounded-full border border-line bg-white pl-4 pr-3 text-[14px] font-semibold text-esp focus:outline-none focus:ring-2 focus:ring-emer";
+    "flex h-[44px] shrink-0 items-center gap-1.5 rounded border border-line bg-white pl-4 pr-3 text-[14px] font-medium text-esp focus:outline-none focus:ring-2 focus:ring-lime";
   return (
     <>
-      <div className="gutter sticky top-[72px] z-30 flex flex-wrap items-center justify-between gap-3 border-b border-lineL bg-creamT/95 py-3.5 backdrop-blur">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex h-[44px] items-center gap-1.5 rounded-full bg-esp px-4 text-[14px] font-semibold text-lime">
+      {/* mobile: one row that scrolls sideways, so the sticky bar stays one control high; wraps from md up */}
+      <div className="gutter no-scrollbar sticky top-[64px] z-30 flex items-center gap-2 overflow-x-auto border-b border-lineL bg-creamT/95 py-3 backdrop-blur md:top-[72px] md:flex-wrap md:justify-between md:gap-3 md:overflow-visible md:py-3.5">
+        <div className="flex shrink-0 items-center gap-2 md:shrink md:flex-wrap">
+          <span className="flex h-[44px] shrink-0 items-center gap-1.5 rounded bg-esp px-4 text-[14px] font-semibold text-lime">
             <Icon name="filter" size={14} /> {t.filter}
           </span>
           {all && (
@@ -166,7 +167,7 @@ export default function ListingBrowser({
             />
           </label>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           <span className="text-[13px] text-muted">{t.sortBy}</span>
           <select
             aria-label={t.sort}
@@ -193,7 +194,7 @@ export default function ListingBrowser({
               <button
                 key={k}
                 onClick={() => set(k, "")}
-                className="rounded-full bg-lime px-3 py-1.5 text-[12px] font-semibold text-esp"
+                className="rounded bg-lime px-3 py-1.5 text-[12px] font-semibold text-esp"
               >
                 {k === "district" ? get(k) : k === "type" ? TYPE_NAME[get(k) as keyof typeof TYPE_NAME] ?? get(k) : `${k}: ${get(k)}`} ✕
               </button>
@@ -230,7 +231,7 @@ export default function ListingBrowser({
             ))}
           </ul>
         ) : (
-          <div className="rounded-3xl bg-white px-6 py-16 text-center text-muted">
+          <div className="rounded-lg bg-white px-6 py-16 text-center text-muted">
             {t.none}
           </div>
         )}
@@ -244,7 +245,7 @@ export default function ListingBrowser({
                 key={n}
                 onClick={() => set("page", String(n))}
                 aria-current={n === page}
-                className={`size-[42px] rounded-full text-[14px] font-bold ${n === page ? "bg-esp text-lime" : "border border-line bg-white text-esp"}`}
+                className={`size-[42px] rounded text-[14px] font-semibold ${n === page ? "bg-esp text-lime" : "border border-line bg-white text-esp"}`}
               >
                 {n}
               </button>

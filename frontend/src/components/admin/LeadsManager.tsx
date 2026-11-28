@@ -11,7 +11,7 @@ type Lead = { id: number; name: string; phone: string; email: string | null; mes
 type Customer = { id: number; username: string | null; email: string | null; fullName: string | null; phone: string | null; createdAt: string; favorites: string[]; alerts: number; requests: number };
 
 const STATUS = { new: "Mới", contacted: "Đã liên hệ", closed: "Hoàn tất" } as const;
-const STATUS_CLS = { new: "bg-[#FDECEA] text-price", contacted: "bg-[#E7F0FB] text-[#1F5FAD]", closed: "bg-[#E8F3EC] text-verified" };
+const STATUS_CLS = { new: "bg-[#FDECEA] text-price", contacted: "bg-[#E7F0FB] text-[#1F5FAD]", closed: "bg-[#f5f5f4] text-verified" };
 const source = (s: string) =>
   s === "detail" ? "Đặt lịch xem" : s === "footer" ? "Liên hệ" : s.startsWith("brochure:") ? `Brochure · ${s.slice(9)}` : s.startsWith("project:") ? `Bảng giá · ${s.slice(8)}` : s;
 const when = (d: string) => new Date(d).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
@@ -69,12 +69,12 @@ export default function LeadsManager() {
     load();
   }
 
-  const pill = (active: boolean) => `rounded-full px-3.5 py-1.5 text-[12px] font-semibold ${active ? "bg-esp text-white" : "border border-line bg-white text-esp hover:bg-cream"}`;
+  const pill = (active: boolean) => `rounded px-3.5 py-1.5 text-[12px] font-semibold ${active ? "bg-esp text-white" : "border border-line bg-white text-esp hover:bg-cream"}`;
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-extrabold text-esp">Khách hàng</h1>
+          <h1 className="text-[24px] font-semibold text-esp">Khách hàng</h1>
           <p className="text-[13px] text-muted">Yêu cầu gửi từ website và khách đã tạo tài khoản.</p>
         </div>
         <div className="flex gap-2" role="tablist">
@@ -141,7 +141,7 @@ export default function LeadsManager() {
                       </td>
                       <td className="max-w-[240px] px-4 py-3 text-muted">{l.message}</td>
                       <td className="px-4 py-3">
-                        <select value={l.status} onChange={(e) => setStatus(l, e.target.value as Lead["status"])} aria-label={`Trạng thái yêu cầu của ${l.name}`} className={`rounded-full border-0 px-3 py-1 text-[12px] font-semibold ${STATUS_CLS[l.status]}`}>
+                        <select value={l.status} onChange={(e) => setStatus(l, e.target.value as Lead["status"])} aria-label={`Trạng thái yêu cầu của ${l.name}`} className={`rounded border-0 px-3 py-1 text-[12px] font-semibold ${STATUS_CLS[l.status]}`}>
                           {Object.entries(STATUS).map(([v, t]) => (
                             <option key={v} value={v}>
                               {t}

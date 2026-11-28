@@ -39,7 +39,7 @@ export default function AlertButton({ typeSlug, filters }: { typeSlug: string; f
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button onClick={save} disabled={busy} className="flex items-center gap-2 rounded-full border border-gold bg-white px-4 py-2 text-[13px] font-semibold text-esp hover:bg-cream disabled:opacity-60">
+      <button onClick={save} disabled={busy} className="flex items-center gap-2 rounded border border-gold bg-white px-4 py-2 text-[13px] font-semibold text-esp hover:bg-cream disabled:opacity-60">
         <Icon name="mail" size={15} className="text-gold" /> {busy ? t.saving : t.cta}
       </button>
       {state && (

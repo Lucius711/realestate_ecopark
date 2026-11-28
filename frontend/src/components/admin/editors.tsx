@@ -38,7 +38,7 @@ export function RepeatEditor({ f, id, value, set }: { f: Field; id: string; valu
         <fieldset key={i} className="flex flex-col gap-3 rounded-md border border-lineL bg-page p-4">
           <legend className="sr-only">{`${word} ${i + 1}`}</legend>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[13px] font-bold text-esp">
+            <span className="text-[13px] font-semibold text-esp">
               {word} {i + 1}
               {it[f.item![0].name] && <span className="font-normal text-muted"> · {it[f.item![0].name]}</span>}
             </span>

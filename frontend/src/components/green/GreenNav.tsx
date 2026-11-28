@@ -11,13 +11,6 @@ import { dict, type Lang } from "@/lib/i18n";
 import { tp } from "@/lib/i18n-pages";
 import { switchLang } from "@/lib/href";
 
-export const Leaf = ({ size = 32 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden style={{ flex: "none" }}>
-    <circle cx="16" cy="16" r="16" fill="#10291a" />
-    <path d="M16 7c-5 5-6 11-1 18 1-6 5-10 9-12-4 0-6 1-8 3 0-3 0-6 0-9z" fill="#c6f35c" />
-  </svg>
-);
-
 const cap = (s: string) => (s.charAt(0) + s.slice(1).toLowerCase()).replace(/ecopark/g, "Ecopark");
 
 /**
@@ -123,9 +116,6 @@ export default function GreenNav({
     <header className={cls} onMouseLeave={closeMega}>
       <span className="g-nprog" ref={prog} aria-hidden />
       <Link href={home} className="g-logo" aria-label={p.common.homeAria}>
-        <span className="g-logo-disc">
-          <Leaf size={34} />
-        </span>
         <span>
           {p.common.brand}
           <small>{p.common.brandSub}</small>

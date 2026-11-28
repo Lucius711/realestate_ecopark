@@ -55,13 +55,13 @@ export default function AdminShell({ children }: { children: (me: Me) => React.R
     <div className="min-h-screen bg-page lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="bg-esp text-white lg:sticky lg:top-0 lg:h-screen">
         <Link href="/" className="flex flex-col px-6 pb-4 pt-6">
-          <span className="text-[16px] font-extrabold tracking-[0.08em]">NGUYỄN HỒNG TUẤN</span>
+          <span className="text-[16px] font-semibold tracking-[0.08em]">NGUYỄN HỒNG TUẤN</span>
           <span className="text-[9px] tracking-[0.3em] text-soft">QUẢN TRỊ WEBSITE</span>
         </Link>
         <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible" aria-label="Quản trị">
           {NAV.map((g) => (
             <div key={g.group} className="flex gap-1 lg:flex-col">
-              <p className="hidden px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[0.14em] text-white/40 lg:block">{g.group}</p>
+              <p className="hidden px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40 lg:block">{g.group}</p>
               {g.items.map((n) => (
                 <Link
                   key={n.href}

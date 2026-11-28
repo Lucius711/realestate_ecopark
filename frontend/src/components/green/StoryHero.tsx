@@ -3,12 +3,12 @@
 import Link from "@/components/L";
 import { useEffect, useRef } from "react";
 import { dict, type Lang } from "@/lib/i18n";
-import { CONTACT } from "@/lib/contact";
 import { tp } from "@/lib/i18n-pages";
 
 const clamp = (v: number, a = 0, b = 1) =>
   v !== v ? a : Math.min(b, Math.max(a, v)); // NaN-safe
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+const END = 0.5; // share of the original timeline that is played: up to the vision line, fully in by 0.36
 const ease = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 // Flycam facts live in i18n-pages (story.facts). shortcut: figures are the commonly quoted ones — confirm with anh Tuấn before launch.
@@ -26,7 +26,7 @@ export type District = {
  * Pinned scroll story (Moss Island structure):
  * 1. sky → giant ECOPARK word → towers + bougainvillea cut-out in front (depth);
  * 2. the cut-out flies past, the Ecopark flycam (/video/ecopark-film*.mp4) takes over, a vision line rises in word by word;
- * 3. flycam facts one at a time (scale · distance · amenities), then a closing line with two CTAs.
+ * then the story unpins and the page scrolls on (no further beats).
  * One rAF loop writes styles directly (no React state per frame). The film is never transformed and no text over it is blurred:
  * both forced a full repaint of the playing video every frame, which is what made it stutter.
  */
@@ -45,8 +45,6 @@ export default function StoryHero({ lang }: { lang: Lang }) {
       front = $(".g-front"),
       l1 = $(".g-l1"),
       vision = $(".g-vision"),
-      facts = $(".g-sfacts"),
-      close = $(".g-close"),
       prog = $(".g-prog b");
     const park = film.querySelector("video") as HTMLVideoElement;
     // Ecopark flycam (vertical source): phones get the vertical cut, wider screens the 16:9 version with blurred sides.
@@ -61,12 +59,7 @@ export default function StoryHero({ lang }: { lang: Lang }) {
     let filmSet = false;
     const words = [...vision.querySelectorAll("h2 span")] as HTMLElement[];
     const vfade = [...vision.querySelectorAll(".g-chip, p")] as HTMLElement[];
-    const fItems = [...story.querySelectorAll<HTMLElement>(".g-sfact")];
-    const fBars = [...story.querySelectorAll<HTMLElement>(".g-sfbar i")];
-    const fIdx = $(".g-sfidx b");
     const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hud = $(".g-hud");
-    const closeKids = [...close.children] as HTMLElement[];
 
     const layout = () => {
       const W = window.innerWidth,
@@ -112,7 +105,9 @@ export default function StoryHero({ lang }: { lang: Lang }) {
       last = now;
       const r = story.getBoundingClientRect(),
         den = story.offsetHeight - stage.offsetHeight;
-      const p = den > 1 ? clamp(-r.top / den) : 0;
+      // the story ends on the vision line (END of the original timeline), then the page scrolls on normally
+      const raw = den > 1 ? clamp(-r.top / den) : 0;
+      const p = raw * END;
       if (!isFinite(sp)) sp = p;
       sp += (p - sp) * (RM ? 1 : 1 - Math.pow(0.86, dt / 16.7));
       if (Math.abs(p - sp) < 0.0002) sp = p;
@@ -144,59 +139,16 @@ export default function StoryHero({ lang }: { lang: Lang }) {
         const hc = 1 - seg(sp, 0, 0.07);
         l1.style.opacity = String(hc);
         vis(l1, hc);
-        const vIn = seg(sp, 0.22, 0.36),
-          vOut = seg(sp, 0.46, 0.54);
-        vis(vision, vIn * (1 - vOut));
+        const vIn = seg(sp, 0.22, 0.36); // the vision line stays until the story unpins
+        vis(vision, vIn);
         words.forEach((w, i) => {
           const kk = clamp(vIn * 1.7 - i * 0.06);
-          w.style.opacity = String(kk * (1 - vOut));
-          w.style.transform = `translate3d(0,${(1 - kk) * 30 - vOut * 60}px,0)`;
+          w.style.opacity = String(kk);
+          w.style.transform = `translate3d(0,${(1 - kk) * 30}px,0)`;
         });
-        const cp = clamp(vIn * 2 - 0.6) * (1 - vOut);
+        const cp = clamp(vIn * 2 - 0.6);
         vfade.forEach((el) => (el.style.opacity = String(cp)));
-        // facts: one at a time in the same slot, each with its own scroll window
-        const F0 = 0.54,
-          FW = 0.1,
-          fOut = seg(sp, 0.82, 0.86);
-        const fIn = seg(sp, F0, F0 + 0.04) * (1 - fOut);
-        facts.style.opacity = String(fIn);
-        vis(facts, fIn);
-        let cur = 0;
-        fItems.forEach((el, i) => {
-          const a0 = F0 + i * FW;
-          const kin = ease(seg(sp, a0, a0 + 0.04));
-          const kout =
-            i < fItems.length - 1 ? ease(seg(sp, a0 + FW - 0.03, a0 + FW)) : 0;
-          const k = kin * (1 - kout);
-          if (kin > 0.5) cur = i;
-          el.style.opacity = String(k);
-          el.style.transform = `translate3d(0,${(1 - kin) * 50 - kout * 40}px,0)`;
-          vis(el, k);
-          const num = el.querySelector<HTMLElement>("[data-n]");
-          if (num)
-            num.textContent = String(
-              Math.round(Number(num.dataset.n) * ease(seg(sp, a0, a0 + 0.07))),
-            );
-          el.querySelectorAll<HTMLElement>(".chips span").forEach((c, j) => {
-            const kc = seg(sp, a0 + 0.02 + j * 0.012, a0 + 0.05 + j * 0.012);
-            c.style.opacity = String(kc);
-            c.style.transform = `translate3d(0,${(1 - kc) * 14}px,0)`;
-          });
-          fBars[i].style.transform =
-            `scaleX(${seg(sp, a0, i < fItems.length - 1 ? a0 + FW : 0.82)})`;
-        });
-        fIdx.textContent = `0${cur + 1}`;
-        hud.style.opacity = String(fIn);
-        vis(hud, fIn);
-        // closing line + CTAs
-        const cIn = seg(sp, 0.86, 0.94);
-        vis(close, cIn);
-        closeKids.forEach((el, i) => {
-          const kc = ease(clamp(cIn * 1.6 - i * 0.2));
-          el.style.opacity = String(kc);
-          el.style.transform = `translate3d(0,${(1 - kc) * 36}px,0)`;
-        });
-        prog.style.transform = `scaleX(${sp})`;
+        prog.style.transform = `scaleX(${sp / END})`;
       } else if (!park.paused) park.pause();
       raf = requestAnimationFrame(frame);
     };
@@ -261,82 +213,6 @@ export default function StoryHero({ lang }: { lang: Lang }) {
             ))}
           </h2>
           <p>{g.visionSub}</p>
-        </div>
-
-        <div className="g-sfacts" aria-label={st.factsAria}>
-          <div className="g-sfhead">
-            <span className="g-sfidx">
-              <b>01</b> / 0{st.facts.length}
-            </span>
-            <span className="g-sfbar">
-              {st.facts.map((_, i) => (
-                <span key={i}>
-                  <i />
-                </span>
-              ))}
-            </span>
-          </div>
-          <div className="g-sfslot">
-            {st.facts.map((f, i) => (
-              <div className="g-sfact" key={i}>
-                <div className={"n" in f ? "big" : "big word"}>
-                  {"n" in f ? (
-                    <>
-                      <span data-n={f.n}>{f.n}</span>
-                      <small>{f.unit}</small>
-                    </>
-                  ) : (
-                    <span>{f.word}</span>
-                  )}
-                </div>
-                <b>{f.label}</b>
-                {"sub" in f && <p>{f.sub}</p>}
-                {"chips" in f && (
-                  <div className="chips">
-                    {f.chips.map((c) => (
-                      <span key={c}>{c}</span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="g-close">
-          <span className="g-chip">{st.closeChip}</span>
-          <h2>
-            {st.closeA}
-            <br />
-            {st.closeB}
-            <em>{st.closeName}</em>
-            {st.closeC}
-          </h2>
-          <div className="row">
-            <Link className="g-btn lime" href="/can-ho">
-              {st.seeHomes} <i>›</i>
-            </Link>
-            <a
-              className="g-btn line"
-              href={CONTACT.zalo}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {st.zalo}
-            </a>
-          </div>
-        </div>
-
-        {/* HUD frame: corner brackets + real coordinates of Ecopark */}
-        <div className="g-hud" aria-hidden>
-          <span className="c tl" />
-          <span className="c tr" />
-          <span className="c bl" />
-          <span className="c br" />
-          <span className="coord">
-            20°57′28″N · 105°56′13″E · {tp(lang).intro.tr.split(" · ")[0]}
-          </span>
-          <span className="scan" />
         </div>
 
         <div className="g-prog">

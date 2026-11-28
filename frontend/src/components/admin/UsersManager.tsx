@@ -18,7 +18,7 @@ export default function UsersManager() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-[24px] font-extrabold text-esp">Tài khoản quản trị</h1>
+        <h1 className="text-[24px] font-semibold text-esp">Tài khoản quản trị</h1>
         <p className="text-[13px] text-muted">Muốn thêm quản trị viên: người đó đăng ký hoặc đăng nhập Google một lần, rồi vào Khách hàng → Tài khoản khách và bấm “Cấp quyền quản trị”.</p>
       </div>
       <div className="overflow-x-auto rounded border border-lineL bg-white">

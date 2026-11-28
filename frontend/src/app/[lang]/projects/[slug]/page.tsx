@@ -22,9 +22,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return p ? { title: t.meta.project(p.name, p.location), description: p.summary } : {};
 }
 
-const eyebrow = "text-[14px] font-bold tracking-[0.06em] text-esp";
+const eyebrow = "text-[14px] font-semibold tracking-[0.06em] text-esp";
 const h2 =
-  "text-[34px] font-extrabold uppercase leading-[1.1] text-esp md:text-[44px]";
+  "text-[34px] font-semibold uppercase leading-[1.1] text-esp md:text-[44px]";
 
 /**
  * Figma 136:1794 "V2 — Dự án Eco Retreat".
@@ -53,10 +53,10 @@ export default async function ProjectPage({ params }: P) {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-transparent" />
         <div className="gutter relative flex w-full flex-col gap-4 py-16 text-white">
-          <p className="text-[12px] font-bold tracking-[0.12em] text-goldL">
+          <p className="text-[12px] font-semibold tracking-[0.12em] text-goldL">
             {t.open(p.location.toUpperCase())}
           </p>
-          <h1 className="text-[48px] font-extrabold leading-none md:text-[76px]">
+          <h1 className="text-[48px] font-semibold leading-none md:text-[76px]">
             {p.name}
           </h1>
           <p className="max-w-[560px] text-[16px] leading-relaxed text-white/90">
@@ -80,7 +80,7 @@ export default async function ProjectPage({ params }: P) {
       <dl className="gutter grid grid-cols-2 gap-y-6 bg-esp py-10 empty:hidden text-center md:grid-cols-5 md:divide-x md:divide-white/15">
         {p.facts.map((f) => (
           <div key={f.label} className="flex flex-col gap-1 px-2">
-            <dd className="text-[20px] font-bold text-goldL md:text-[24px]">
+            <dd className="text-[20px] font-semibold text-goldL md:text-[24px]">
               {f.value}
             </dd>
             <dt className="text-[12px] text-soft">{f.label}</dt>
@@ -138,7 +138,7 @@ export default async function ProjectPage({ params }: P) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
               <div className="absolute inset-x-7 bottom-7 flex flex-col gap-1.5 text-white">
-                <h3 className="text-[24px] font-extrabold">{pt.name}</h3>
+                <h3 className="text-[24px] font-semibold">{pt.name}</h3>
                 <p className="text-[13px] text-white/85">{pt.description}</p>
                 <a
                   href="#units"
@@ -153,7 +153,7 @@ export default async function ProjectPage({ params }: P) {
       </section>
 
       <section className="gutter flex flex-col gap-6 bg-cream py-16">
-        <h2 className="text-[26px] font-extrabold text-esp">
+        <h2 className="text-[26px] font-semibold text-esp">
           {t.amenities}
         </h2>
         {!p.amenities.length && <Empty>{t.noAmenities}</Empty>}
@@ -171,7 +171,7 @@ export default async function ProjectPage({ params }: P) {
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" />
-              <p className="absolute inset-x-4 bottom-4 text-[14px] font-bold text-white md:text-[16px]">
+              <p className="absolute inset-x-4 bottom-4 text-[14px] font-semibold text-white md:text-[16px]">
                 {a.name}
               </p>
             </li>
@@ -202,10 +202,10 @@ export default async function ProjectPage({ params }: P) {
         className="gutter flex flex-col gap-8 bg-esp py-20 text-white"
       >
         <div>
-          <p className="text-[14px] font-bold tracking-[0.06em] text-goldL">
+          <p className="text-[14px] font-semibold tracking-[0.06em] text-goldL">
             {t.policy}
           </p>
-          <h2 className="text-[34px] font-extrabold uppercase md:text-[44px]">
+          <h2 className="text-[34px] font-semibold uppercase md:text-[44px]">
             {t.policyTitle}
           </h2>
         </div>
@@ -224,13 +224,13 @@ export default async function ProjectPage({ params }: P) {
                   sizes="(min-width:768px) 33vw, 100vw"
                   className="object-cover"
                 />
-                <span className="absolute left-4 top-4 rounded-sm bg-gold px-2.5 py-1 text-[12px] font-bold">
+                <span className="absolute left-4 top-4 rounded-sm bg-gold px-2.5 py-1 text-[12px] font-semibold">
                   0{i + 1}
                 </span>
               </div>
               <div className="flex flex-col gap-2 p-7">
-                <h3 className="text-[18px] font-bold">{pol.title}</h3>
-                <p className="text-[14px] leading-relaxed text-[#cfe0d4]">
+                <h3 className="text-[18px] font-semibold">{pol.title}</h3>
+                <p className="text-[14px] leading-relaxed text-[#d4d4d4]">
                   {pol.detail}
                 </p>
               </div>
@@ -276,7 +276,7 @@ export default async function ProjectPage({ params }: P) {
       ) : (
         <section className="gutter flex flex-wrap items-center justify-between gap-6 bg-gold py-12 text-white">
           <div className="flex flex-col gap-1">
-            <h2 className="text-[26px] font-bold">
+            <h2 className="text-[26px] font-semibold">
               {t.docsTitle}
             </h2>
             <p className="text-[13px] text-white/85">

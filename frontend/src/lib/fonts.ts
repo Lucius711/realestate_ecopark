@@ -1,4 +1,4 @@
-import { Montserrat } from "next/font/google";
+import { Manrope } from "next/font/google";
 
-// Montserrat with the Vietnamese subset, used by the whole site (Tailwind `font-sans` reads --font-mont).
-export const mont = Montserrat({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700", "800", "900"], variable: "--font-mont", display: "swap" });
+// The one typeface of the site (light weights, Vietnamese subset). Tailwind `font-sans` reads --font-sans.
+export const sans = Manrope({ subsets: ["latin", "vietnamese"], weight: ["300", "400", "500", "600", "700"], variable: "--font-sans", display: "swap" });

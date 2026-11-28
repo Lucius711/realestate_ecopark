@@ -38,10 +38,10 @@ export default function DistrictMap({ lang = "vi" }: { lang?: Lang }) {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[300px_1fr]">
       <div className="flex flex-col gap-4 text-white" aria-live="polite">
-        <p className="text-[12px] font-bold tracking-[0.1em] text-goldL">
+        <p className="text-[12px] font-semibold tracking-[0.1em] text-goldL">
           {t.district(d.name.toUpperCase(), d.en.toUpperCase())}
         </p>
-        <h3 className="text-[34px] font-bold leading-tight">{t.nearby}</h3>
+        <h3 className="text-[34px] font-semibold leading-tight">{t.nearby}</h3>
         <ul className="flex flex-col gap-3">
           {(lang === "en" ? d.itemsEn : d.items).map((a) => (
             <li key={a} className="flex items-center gap-2.5 text-[14px]">
@@ -49,7 +49,7 @@ export default function DistrictMap({ lang = "vi" }: { lang?: Lang }) {
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-white/80">{t.hoverHint}</p>
+        <p className="text-[12px] text-white/80">{t.hoverHint}</p>
         <Link href={`/properties/for-rent?district=${encodeURIComponent(d.name)}`} className="btn-gold self-start">
           {t.seeIn((lang === "en" ? d.en : d.name).toUpperCase())}
         </Link>
@@ -82,18 +82,18 @@ export default function DistrictMap({ lang = "vi" }: { lang?: Lang }) {
               />
             ))}
           </svg>
-          <button onClick={() => setZoom(true)} className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-2 text-[12px] font-semibold text-esp shadow hover:bg-white">
+          <button onClick={() => setZoom(true)} className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded bg-white/95 px-3.5 py-2 text-[12px] font-semibold text-esp shadow hover:bg-white">
             <Icon name="search" size={13} /> {t.zoom}
           </button>
         </div>
-        <figcaption className="text-right text-[11px] text-white/80">{t.credit(IMG.credit)}</figcaption>
+        <figcaption className="text-right text-[12px] text-white/80">{t.credit(IMG.credit)}</figcaption>
       </figure>
 
       {zoom && (
         <div role="dialog" aria-modal="true" aria-label={t.mapDialog} className="fixed inset-0 z-[80] flex animate-fadeIn flex-col bg-black/90 p-3 md:p-6" onClick={() => setZoom(false)}>
           <div className="flex items-center justify-between pb-3 text-white">
             <p className="text-[13px]">{t.mapCaption(IMG.credit)}</p>
-            <button onClick={() => setZoom(false)} aria-label={tp(lang).common.close} autoFocus className="rounded-full p-2 hover:bg-white/10">
+            <button onClick={() => setZoom(false)} aria-label={tp(lang).common.close} autoFocus className="rounded p-2 hover:bg-white/10">
               <Icon name="close" size={22} />
             </button>
           </div>

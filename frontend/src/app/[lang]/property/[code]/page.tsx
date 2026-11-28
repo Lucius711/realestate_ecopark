@@ -184,7 +184,7 @@ export default async function DetailPage({ params }: P) {
 
             <section className="pd-sec g-rv">
               <h2>{d.location}</h2>
-              <MapEmbed query={`${p.district} Ecopark Văn Giang Hưng Yên`} title={d.mapTitle(p.district)} className="h-[340px] !rounded-[20px] !border-0" lang={lang} />
+              <MapEmbed query={`${p.district} Ecopark Văn Giang Hưng Yên`} title={d.mapTitle(p.district)} className="h-[340px] !rounded-lg !border-0" lang={lang} />
             </section>
           </div>
           <AgentCard lang={lang} propertyCode={p.code} status={p.status} similarHref="#similar" />

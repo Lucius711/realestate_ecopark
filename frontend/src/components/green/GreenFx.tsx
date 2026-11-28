@@ -137,7 +137,7 @@ export default function GreenFx() {
   return (
     <div ref={veil} className="g-veil" aria-hidden>
       <svg viewBox="0 0 32 32">
-        <path d="M16 4c-6 6-7 13-1 22 1-7 6-12 11-14-5 0-8 1-10 4 0-4 0-8 0-12z" fill="#10291a" />
+        <path d="M16 4c-6 6-7 13-1 22 1-7 6-12 11-14-5 0-8 1-10 4 0-4 0-8 0-12z" fill="#111111" />
       </svg>
     </div>
   );

@@ -50,7 +50,7 @@ export function EditDrawer({
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <form ref={panel} onSubmit={onSubmit} onClick={(e) => e.stopPropagation()} className="flex h-full w-full max-w-[680px] animate-fadeIn flex-col bg-page shadow-xl">
         <div className="flex items-center justify-between border-b border-lineL bg-white px-6 py-4">
-          <h2 className="text-[18px] font-bold text-esp">{title}</h2>
+          <h2 className="text-[18px] font-semibold text-esp">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Đóng" className="rounded p-1 hover:bg-cream">
             <Icon name="close" size={20} />
           </button>
@@ -58,7 +58,7 @@ export function EditDrawer({
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
           {sections.map(([name, fs]) => (
             <section key={name || "main"} className="flex flex-col gap-4 rounded-lg border border-lineL bg-white p-5">
-              {name && <h3 className="text-[12px] font-bold uppercase tracking-[0.08em] text-gold">{name}</h3>}
+              {name && <h3 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-gold">{name}</h3>}
               <div className="grid gap-4 sm:grid-cols-2">
                 {fs.map((f) => (
                   <div key={f.name} className={["number", "select", "ref"].includes(f.type) ? "" : "sm:col-span-2"}>

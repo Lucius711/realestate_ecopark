@@ -31,7 +31,7 @@ export default function VideoModal({ video, onClose }: { video: Video; onClose: 
     : null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={video.title} className="fixed inset-0 z-[70] flex animate-fadeIn items-center justify-center bg-[#06180f]/[.88] p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={video.title} className="fixed inset-0 z-[70] flex animate-fadeIn items-center justify-center bg-[#000000]/[.88] p-4" onClick={onClose}>
       <button ref={closeRef} onClick={onClose} aria-label={t.common.close} className="absolute right-6 top-6 text-white hover:text-goldL">
         <Icon name="close" size={28} />
       </button>
@@ -52,7 +52,7 @@ export default function VideoModal({ video, onClose }: { video: Video; onClose: 
           )}
         </div>
         <div className="flex max-w-[420px] flex-col gap-4">
-          <h3 className="text-[24px] font-bold leading-[1.35] text-white">{video.title}</h3>
+          <h3 className="text-[24px] font-semibold leading-[1.35] text-white">{video.title}</h3>
           <p className="text-[13px] text-soft">
             {tiktok ? "TikTok" : "YouTube"} · {video.views} {t.video.views}
           </p>

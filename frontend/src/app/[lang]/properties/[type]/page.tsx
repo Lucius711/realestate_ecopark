@@ -43,7 +43,7 @@ export default async function ListingPage({ params }: P) {
           <nav className="crumb" aria-label="Breadcrumb">
             <Link href="/">{t.common.home}</Link> › {t.common.properties} › {label}
           </nav>
-          <span className="g-chip" style={tone === "rent" ? { background: "var(--g-ink)", color: "var(--g-lime)" } : undefined}>
+          <span className="g-chip">
             {t.listing.typeChip(label, items.length)}
           </span>
           <h1>{h.title}</h1>

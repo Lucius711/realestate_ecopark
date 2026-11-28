@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import GreenFx from "@/components/green/GreenFx";
 import IntroLoader, { introScript } from "@/components/green/IntroLoader";
-import { mont } from "@/lib/fonts";
+import { sans } from "@/lib/fonts";
 import { LANGS, isLang } from "@/lib/href";
 import { LangProvider } from "@/lib/lang";
 import { tp } from "@/lib/i18n-pages";
@@ -11,7 +11,7 @@ import "../globals.css";
 // No `dynamicParams = false` here: it would also apply to /property/[code] and /projects/[slug], turning every listing
 // added after the build into a 404. Unknown languages cannot reach this layout anyway (middleware sends them to /vi/…).
 export const generateStaticParams = () => LANGS.map((lang) => ({ lang }));
-export const viewport: Viewport = { themeColor: "#0F3A26" };
+export const viewport: Viewport = { themeColor: "#111111" };
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -28,7 +28,7 @@ export default async function RootLayout({ children, params }: { children: React
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <html lang={lang} className={mont.variable} suppressHydrationWarning>
+    <html lang={lang} className={sans.variable} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <LangProvider lang={lang}>

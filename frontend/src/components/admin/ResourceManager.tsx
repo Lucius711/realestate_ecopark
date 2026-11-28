@@ -142,12 +142,12 @@ export default function ResourceManager({ resource }: { resource: string }) {
   }
 
   const statusField = cfg.fields.find((f) => f.type === "radio");
-  const chip = (active: boolean) => `rounded-full px-3.5 py-1.5 text-[12px] font-semibold ${active ? "bg-esp text-white" : "border border-line bg-white text-esp hover:bg-cream"}`;
+  const chip = (active: boolean) => `rounded px-3.5 py-1.5 text-[12px] font-semibold ${active ? "bg-esp text-white" : "border border-line bg-white text-esp hover:bg-cream"}`;
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-extrabold text-esp">{cfg.title}</h1>
+          <h1 className="text-[24px] font-semibold text-esp">{cfg.title}</h1>
           <p className="text-[13px] text-muted">{rows ? `${rows.length} ${cfg.singular}` : "Đang tải…"}</p>
         </div>
         <button onClick={() => open(null)} className="btn-gold h-11 !py-0">
@@ -163,7 +163,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
             </button>
             {cfg.filter.options.map((o) => (
               <button key={o.value} onClick={() => setFilter(o.value)} aria-pressed={filter === o.value} className={chip(filter === o.value)}>
-                <span className={`mr-1.5 inline-block size-1.5 rounded-full align-middle ${TONE[o.tone ?? "gray"].dot}`} aria-hidden />
+                <span className={`mr-1.5 inline-block size-1.5 rounded align-middle ${TONE[o.tone ?? "gray"].dot}`} aria-hidden />
                 {o.label} ({counts[o.value] ?? 0})
               </button>
             ))}
@@ -178,7 +178,7 @@ export default function ResourceManager({ resource }: { resource: string }) {
       </div>
 
       {notice && (
-        <p role="status" className={`flex items-center justify-between gap-3 rounded border px-4 py-2.5 text-[13px] ${notice.ok ? "border-verified/30 bg-[#E8F3EC] text-verified" : "border-price/30 bg-price/5 text-price"}`}>
+        <p role="status" className={`flex items-center justify-between gap-3 rounded border px-4 py-2.5 text-[13px] ${notice.ok ? "border-verified/30 bg-[#f5f5f4] text-verified" : "border-price/30 bg-price/5 text-price"}`}>
           {notice.text}
           <button onClick={() => setNotice(null)} aria-label="Đóng thông báo" className="text-[18px] leading-none">
             ×

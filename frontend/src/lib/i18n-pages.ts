@@ -68,19 +68,6 @@ const vi = {
     bl: "An cư giữa miền xanh",
   },
   story: {
-    factsAria: "Ecopark trong 3 con số",
-    facts: [
-      { n: 500, unit: "ha", label: "Khu đô thị xanh", sub: "Hồ, rừng và công viên bao quanh từng phân khu" },
-      { n: 15, unit: "phút", label: "Đến Hồ Gươm", sub: "Qua cầu Thanh Trì · Vành đai 3" },
-      { word: "Đủ đầy", label: "Ngay trong khu", chips: ["Trường quốc tế", "Đại học BUV", "Sân golf", "Hồ Thiên Nga", "Trung tâm thương mại"] },
-    ] as ({ n: number; unit: string; label: string; sub: string } | { word: string; label: string; chips: string[] })[],
-    closeChip: "Bắt đầu từ đây",
-    closeA: "Chọn căn ở Ecopark — ",
-    closeB: "để ",
-    closeName: "Tuấn",
-    closeC: " dẫn bạn đi.",
-    seeHomes: "Xem căn đang có",
-    zalo: "Nhắn Zalo cho Tuấn",
     towersAlt: "Toà tháp Ecopark bên hồ, hoa giấy nở rực",
   },
   home: {
@@ -436,19 +423,6 @@ const en: Pages = {
     bl: "Home among the green",
   },
   story: {
-    factsAria: "Ecopark at a glance",
-    facts: [
-      { n: 500, unit: "ha", label: "Green township", sub: "Lakes, forest and parks around every district" },
-      { n: 15, unit: "min", label: "To Hoan Kiem Lake", sub: "Via Thanh Tri bridge · Ring Road 3" },
-      { word: "All here", label: "Inside the township", chips: ["International schools", "BUV university", "Golf course", "Swan Lake", "Shopping mall"] },
-    ],
-    closeChip: "Start here",
-    closeA: "Choosing a home in Ecopark? ",
-    closeB: "Let ",
-    closeName: "Tuan",
-    closeC: " show you around.",
-    seeHomes: "See available homes",
-    zalo: "Message Tuan on Zalo",
     towersAlt: "Ecopark towers by the lake with bougainvillea in bloom",
   },
   home: {

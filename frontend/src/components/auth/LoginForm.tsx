@@ -61,11 +61,11 @@ export default function LoginForm() {
   if (me && !fromOAuth && !busy)
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex size-14 items-center justify-center rounded-full bg-[#E8F3EC] text-verified">
+        <div className="flex size-14 items-center justify-center rounded-full bg-[#f5f5f4] text-verified">
           <Icon name="check" size={26} />
         </div>
         <div>
-          <h1 className="text-[28px] font-extrabold text-esp">{t.hello}</h1>
+          <h1 className="text-[28px] font-semibold text-esp">{t.hello}</h1>
           <p className="mt-1 text-[14px] text-muted">
             {t.signedInAs} <b className="text-esp">{displayName(me)}</b>
           </p>
@@ -85,12 +85,12 @@ export default function LoginForm() {
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
-        <h1 className="text-[32px] font-extrabold leading-tight text-esp">{t.login}</h1>
+        <h1 className="text-[32px] font-semibold leading-tight text-esp">{t.login}</h1>
         <p className="text-[14px] text-muted">{t.loginSub}</p>
       </div>
 
       {justRegistered && !error && (
-        <p role="status" className="rounded border border-verified/30 bg-[#E8F3EC] px-4 py-3 text-[13px] text-verified">
+        <p role="status" className="rounded border border-verified/30 bg-[#f5f5f4] px-4 py-3 text-[13px] text-verified">
           {t.registered}
         </p>
       )}

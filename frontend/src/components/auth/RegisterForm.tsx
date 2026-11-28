@@ -68,7 +68,7 @@ export default function RegisterForm() {
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
-        <h1 className="text-[32px] font-extrabold leading-tight text-esp">{t.create}</h1>
+        <h1 className="text-[32px] font-semibold leading-tight text-esp">{t.create}</h1>
         <p className="text-[14px] text-muted">{t.createSub}</p>
       </div>
 

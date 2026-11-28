@@ -18,7 +18,7 @@ type LeadRow = { id: number; source: string; propertyCode: string | null; messag
 export type Alert = { id: number; type: "rent" | "resale" | "project"; district: string | null; minPrice: number | null; maxPrice: number | null; minBeds: number | null; keyword: string | null };
 
 type T = PagesDict;
-const STATUS_CLS = { new: "bg-cream text-esp", contacted: "bg-[#E7F0FB] text-[#1F5FAD]", closed: "bg-[#E8F3EC] text-verified" };
+const STATUS_CLS = { new: "bg-cream text-esp", contacted: "bg-[#E7F0FB] text-[#1F5FAD]", closed: "bg-[#f5f5f4] text-verified" };
 const sourceLabel = (s: string, a: T["account"]) =>
   s === "detail" ? a.src.detail : s === "footer" ? a.src.footer : s.startsWith("brochure:") ? a.src.brochure(s.slice(9)) : s.startsWith("project:") ? a.src.project(s.slice(8)) : s;
 const money = (m: number, type: Alert["type"], t: T) =>
@@ -41,7 +41,7 @@ export const describeAlert = (a: Alert, t: T) =>
     .join(" · ");
 
 const card = "flex scroll-mt-28 flex-col gap-5 rounded-lg border border-lineL bg-white p-6 md:p-8";
-const h2 = "text-[20px] font-extrabold text-esp";
+const h2 = "text-[20px] font-semibold text-esp";
 const input = "h-11 w-full rounded border border-line bg-white px-3.5 text-[14px] focus:border-gold focus:outline-none";
 const label = "flex flex-col gap-1.5 text-[13px] font-semibold text-esp";
 
@@ -191,7 +191,7 @@ function Requests() {
                   {r.message && ` · ${r.message}`}
                 </span>
               </div>
-              <span className={`rounded-full px-3 py-1 text-[12px] font-semibold ${STATUS_CLS[r.status]}`}>{t.account.status[r.status]}</span>
+              <span className={`rounded px-3 py-1 text-[12px] font-semibold ${STATUS_CLS[r.status]}`}>{t.account.status[r.status]}</span>
             </li>
           ))}
         </ul>
@@ -316,7 +316,7 @@ export default function AccountPage({ districts }: { districts: string[] }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">{a.mine}</p>
-          <h1 className="text-[30px] font-extrabold text-esp">{a.hi(displayName(me))}</h1>
+          <h1 className="text-[30px] font-semibold text-esp">{a.hi(displayName(me))}</h1>
         </div>
         <div className="flex gap-2">
           {isAdmin(me) && (
@@ -337,7 +337,7 @@ export default function AccountPage({ districts }: { districts: string[] }) {
       </div>
       <nav className="no-scrollbar flex gap-2 overflow-x-auto" aria-label={a.sections}>
         {nav.map(([href, l]) => (
-          <a key={href} href={href} className="whitespace-nowrap rounded-full border border-line bg-white px-4 py-2 text-[13px] font-semibold text-esp hover:bg-cream">
+          <a key={href} href={href} className="whitespace-nowrap rounded border border-line bg-white px-4 py-2 text-[13px] font-semibold text-esp hover:bg-cream">
             {l}
           </a>
         ))}
